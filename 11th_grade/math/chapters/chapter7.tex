@@ -1,0 +1,271 @@
+\section{Unsur-Unsur Lingkaran dan Sudut Pusat}
+
+\begin{definition}[Unsur-Unsur Lingkaran]
+  Lingkaran adalah tempat kedudukan titik-titik pada bidang datar yang berjarak sama terhadap suatu titik tertentu (titik pusat).
+  \begin{center}
+  \begin{tikzpicture}[scale=1.1]
+    % Lingkaran utama
+    \draw[thick] (0,0) circle (2cm);
+    
+    % Tembereng (daerah 1)
+    \fill[gray!30] (90:2) arc (90:0:2) -- cycle;
+    
+    % Juring (daerah 4)
+    \fill[gray!30] (0,0) -- (270:2) arc (270:360:2) -- cycle;
+    
+    % Diameter AB
+    \draw[thick] (-2,0) -- (2,0);
+    
+    % Jari-jari OD dan OC
+    \draw[thick] (0,0) -- (0,-2);
+    \draw[thick] (0,0) -- (0,2);
+    
+    % Tali busur BC dan AD
+    \draw[thick] (0,2) -- (2,0);
+    \draw[thick] (-2,0) -- (0,-2);
+    
+    % Apotema OE
+    \draw[thick] (0,0) -- (-1,-1);
+    % Tanda siku-siku di E
+    \draw (-1,-1) ++(45:0.2) -- ++(-45:0.2) -- ++(-135:0.2);
+    
+    % Titik-titik dan label
+    \fill (0,0) circle (1.5pt) node[above left] {$O$};
+    \fill (-2,0) circle (1.5pt) node[left] {$A$};
+    \fill (2,0) circle (1.5pt) node[right] {$B$};
+    \fill (0,2) circle (1.5pt) node[above] {$C$};
+    \fill (0,-2) circle (1.5pt) node[below] {$D$};
+    \fill (-1,-1) circle (1.5pt) node[below left] {$E$};
+    
+    % Keterangan panah
+    \draw[->, thick] (1.2,1.2) -- (1.8,1.8) node[right] {Tembereng};
+    \draw[->, thick] (1.2,-0.8) -- (2.2,-1.3) node[right] {Juring};
+    \draw[->, thick] (0.8,1.2) -- (-1.5,1.8) node[left] {Tali Busur};
+    \draw[->, thick] (-0.5,-0.5) -- (-2.2,-1.3) node[left] {Apotema};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Titik Pusat ($O$):} Titik yang terletak tepat di tengah-tengah lingkaran.
+    \item \textbf{Jari-jari ($r$):} Garis yang menghubungkan titik pusat ke titik pada keliling lingkaran ($OA, OB, OC, OD$).
+    \item \textbf{Diameter ($d$):} Garis lurus yang menghubungkan dua titik pada lingkaran melalui titik pusat ($AB$). Hubungan jari-jari dan diameter adalah:
+    \[ d = 2r \quad \text{atau} \quad r = \frac{1}{2}d \]
+    \item \textbf{Tali Busur:} Ruas garis yang menghubungkan dua titik pada keliling lingkaran ($BC$ dan $AD$).
+    \item \textbf{Apotema:} Garis terpendek yang ditarik dari titik pusat tegak lurus terhadap tali busur ($OE$).
+    \item \textbf{Juring:} Daerah di dalam lingkaran yang dibatasi oleh dua jari-jari dan sebuah busur (daerah $BOD$).
+    \item \textbf{Tembereng:} Daerah di dalam lingkaran yang dibatasi oleh tali busur dan busurnya (daerah yang dibatasi tali busur $BC$ dan busur $BC$).
+  \end{itemize}
+\end{definition}
+
+\begin{definition}[Sudut Pusat]
+  \textbf{Sudut pusat} adalah sudut yang titik sudutnya berada tepat di pusat lingkaran dan kedua kaki sudutnya merupakan jari-jari lingkaran (contoh: $\angle BOD$).
+\end{definition}
+
+\subsection{Panjang Busur dan Luas Juring}
+
+\begin{definition}[Rumus Panjang Busur dan Luas Juring]
+  Perbandingan antara sudut pusat ($\alpha$), panjang busur, dan luas juring terhadap satu putaran penuh ($360^\circ$) dirumuskan sebagai berikut:
+  \begin{center}
+  \begin{tikzpicture}[scale=1]
+    \fill[blue!15] (0,0) -- (0:2) arc (0:60:2) -- cycle;
+    \draw[thick] (0,0) circle (2cm);
+    \draw[thick] (0,0) -- (0:2) node[right] {$B$};
+    \draw[thick] (0,0) -- (60:2) node[above right] {$A$};
+    \draw[ultra thick, red] (0:2) arc (0:60:2);
+    \draw (0:0.6) arc (0:60:0.6);
+    \node at (30:0.9) {$\alpha$};
+    \node[below] at (1,0) {$r$};
+    \node[red, right] at (30:2.1) {Panjang Busur};
+    \node at (30:1.4) {Juring};
+    \fill (0,0) circle (1.5pt) node[left] {$O$};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Panjang Busur ($PB$):}
+    \[ \text{Panjang Busur} = \frac{\alpha}{360^\circ} \times 2\pi r \]
+    \item \textbf{Luas Juring ($LJ$):}
+    \[ \text{Luas Juring} = \frac{\alpha}{360^\circ} \times \pi r^2 \]
+  \end{itemize}
+  dengan $\pi = \frac{22}{7}$ atau $\pi \approx 3,14$.
+\end{definition}
+
+\begin{example}[Menghitung Panjang Busur dan Sudut Pusat]
+  \hfill \\
+  1. Sebuah lingkaran memiliki jari-jari $14\text{ cm}$ dan sudut pusat $90^\circ$. Tentukan panjang busurnya! \\
+  2. Diketahui panjang busur sebuah lingkaran adalah $44\text{ cm}$ dengan jari-jari $35\text{ cm}$. Tentukan besar sudut pusatnya!
+  
+  \textbf{Penyelesaian:} \\
+  \textbf{Bagian 1:}
+  \[\begin{aligned}
+    \text{Panjang Busur} &= \frac{90^\circ}{360^\circ} \times 2 \times \frac{22}{7} \times 14 \\
+    &= \frac{1}{4} \times 88 \\
+    &= 22\text{ cm}
+  \end{aligned}\]
+  
+  \textbf{Bagian 2:}
+  \[\begin{aligned}
+    \text{Panjang Busur} &= \frac{\alpha}{360^\circ} \times 2\pi r \\
+    44 &= \frac{\alpha}{360^\circ} \times 2 \times \frac{22}{7} \times 35 \\
+    44 &= \frac{\alpha}{360^\circ} \times 220 \\
+    \alpha &= \frac{44 \times 360^\circ}{220} = 72^\circ
+  \end{aligned}\]
+\end{example}
+
+\begin{example}[Aplikasi Luas Juring pada Jaringan]
+  \hfill \\
+  Sebuah pemancar Wi-Fi memiliki jangkauan berbentuk lingkaran dengan jari-jari $7\text{ m}$. Jika area distribusi sinyal membentuk sudut pusat $180^\circ$, berapa luas area distribusi sinyal tersebut?
+  
+  \textbf{Penyelesaian:}
+  \[\begin{aligned}
+    \text{Luas Juring} &= \frac{\alpha}{360^\circ} \times \pi r^2 \\
+    &= \frac{180^\circ}{360^\circ} \times \frac{22}{7} \times 7^2 \\
+    &= \frac{1}{2} \times 154 \\
+    &= 77\text{ m}^2
+  \end{aligned}\]
+  Jadi, luas area distribusi sinyal Wi-Fi tersebut adalah $77\text{ m}^2$.
+\end{example}
+
+\subsection{Garis Singgung Lingkaran}
+
+\begin{definition}[Garis Singgung Lingkaran]
+  \textbf{Garis singgung lingkaran} adalah garis yang memotong atau menyentuh lingkaran tepat di satu titik (disebut titik singgung) dan selalu tegak lurus ($90^\circ$) terhadap jari-jari yang melalui titik singgung tersebut.
+  \begin{center}
+  \begin{tikzpicture}[scale=1]
+    \draw[thick] (0,0) circle (1.5cm);
+    \coordinate (O) at (0,0);
+    \coordinate (P) at (3.5,0);
+    \coordinate (A) at (0.64, 1.35);
+    
+    \draw[thick] (O) -- (P) node[midway, below] {$d$};
+    \draw[thick] (O) -- (A) node[midway, left] {$r$};
+    \draw[thick, red] (A) -- (P) node[midway, above right] {$l$};
+    
+    % Siku-siku di A
+    \draw (A) ++(-115:0.25) -- ++(-25:0.25) -- ++(65:0.25);
+    
+    \fill (O) circle (1.5pt) node[left] {$O$};
+    \fill (P) circle (1.5pt) node[right] {$P$};
+    \fill (A) circle (1.5pt) node[above] {$A$};
+  \end{tikzpicture}
+  \end{center}
+  Berdasarkan Teorema Pythagoras pada $\triangle OAP$ yang siku-siku di $A$, panjang garis singgung dari titik luar $P$ ke lingkaran adalah:
+  \[ l = \sqrt{d^2 - r^2} \quad \text{atau} \quad r = \sqrt{d^2 - l^2} \]
+  dengan $d$ adalah jarak titik $P$ ke pusat lingkaran $O$, dan $r$ adalah jari-jari lingkaran.
+\end{definition}
+
+\begin{example}[Menghitung Jari-Jari dari Garis Singgung]
+  \hfill \\
+  Diketahui jarak titik $P$ ke pusat lingkaran $O$ adalah $20\text{ cm}$. Jika panjang garis singgung dari titik $P$ ke lingkaran adalah $16\text{ cm}$, tentukan panjang jari-jari lingkaran tersebut!
+  
+  \textbf{Penyelesaian:}
+  \[\begin{aligned}
+    r &= \sqrt{d^2 - l^2} \\
+    &= \sqrt{20^2 - 16^2} \\
+    &= \sqrt{400 - 256} \\
+    &= \sqrt{144} = 12\text{ cm}
+  \end{aligned}\]
+\end{example}
+
+\subsubsection{Garis Singgung Persekutuan Dua Lingkaran}
+
+\begin{definition}[Garis Singgung Persekutuan Luar (GSPL)]
+  Garis singgung persekutuan luar menyinggung sisi luar kedua lingkaran secara bersamaan.
+  \begin{center}
+  \begin{tikzpicture}[scale=0.9]
+    % Lingkaran besar pusat D, jari-jari R=1.8
+    \coordinate (D) at (0,0);
+    \draw[thick, cyan!80!black] (D) circle (1.8cm);
+    
+    % Lingkaran kecil pusat C, jari-jari r=0.9
+    \coordinate (C) at (5,0);
+    \draw[thick, cyan!80!black] (C) circle (0.9cm);
+    
+    % Titik singgung A dan B (sudut sekitar 79.6 derajat)
+    \coordinate (A) at (79.6:1.8);
+    \coordinate (B) at ($(C)+(79.6:0.9)$);
+    \coordinate (E) at (79.6:0.9);
+    
+    % Arsiran trapesium ABCD
+    \fill[gray!30] (D) -- (A) -- (B) -- (C) -- cycle;
+    
+    % Garis-garis utama
+    \draw[thick, cyan!80!black] (D) -- (C) node[midway, below] {$p$};
+    \draw[thick, cyan!80!black] (D) -- (A) node[midway, left] {$R$};
+    \draw[thick, cyan!80!black] (C) -- (B) node[midway, right] {$r$};
+    \draw[ultra thick] (A) -- (B) node[midway, above] {$l$};
+    \draw[thick, dashed] (E) -- (B);
+    
+    % Siku-siku
+    \draw (A) ++(-100.4:0.25) -- ++(-10.4:0.25) -- ++(79.6:0.25);
+    \draw (B) ++(-100.4:0.25) -- ++(-190.4:0.25) -- ++(79.6:0.25);
+    
+    \fill (D) circle (1.5pt) node[below left] {$D$};
+    \fill (C) circle (1.5pt) node[below right] {$C$};
+    \fill (A) circle (1.5pt) node[above] {$A$};
+    \fill (B) circle (1.5pt) node[above right] {$B$};
+    \fill (E) circle (1.5pt) node[left] {$E$};
+  \end{tikzpicture}
+  \end{center}
+  Pada gambar di atas, ruas garis $AB$ merupakan \textbf{garis singgung persekutuan luar}. Rumus panjang garis singgung persekutuan luar ($l$) adalah:
+  \[ l = \sqrt{p^2 - (R - r)^2} \]
+  dengan:
+  \begin{itemize}
+    \item $l$ = panjang garis singgung persekutuan luar ($AB$),
+    \item $p$ = jarak antara kedua titik pusat lingkaran ($DC$),
+    \item $R$ = jari-jari lingkaran besar ($AD$),
+    \item $r$ = jari-jari lingkaran kecil ($BC$).
+  \end{itemize}
+\end{definition}
+
+\begin{definition}[Garis Singgung Persekutuan Dalam (GSPD)]
+  Garis singgung persekutuan dalam memotong garis hubung antara kedua pusat lingkaran.
+  \begin{center}
+  \begin{tikzpicture}[scale=0.9]
+    \coordinate (O1) at (0,0);
+    \coordinate (O2) at (5,0);
+    \draw[thick] (O1) circle (1.5cm);
+    \draw[thick] (O2) circle (0.8cm);
+    
+    % Sudut singgung sekitar 62.6 derajat
+    \coordinate (A) at (62.6:1.5);
+    \coordinate (B) at ($(O2)+(-117.4:0.8)$);
+    
+    \draw[thick] (O1) -- (O2) node[midway, below] {$p$};
+    \draw[thick] (O1) -- (A) node[midway, left] {$R$};
+    \draw[thick] (O2) -- (B) node[midway, right] {$r$};
+    \draw[ultra thick, red] (A) -- (B) node[midway, above right] {$d$};
+    
+    \fill (O1) circle (1.5pt) node[left] {$O_1$};
+    \fill (O2) circle (1.5pt) node[right] {$O_2$};
+    \fill (A) circle (1.5pt) node[above] {$A$};
+    \fill (B) circle (1.5pt) node[below] {$B$};
+  \end{tikzpicture}
+  \end{center}
+  Rumus panjang garis singgung persekutuan dalam ($d$) adalah:
+  \[ d = \sqrt{p^2 - (R + r)^2} \]
+\end{definition}
+
+\begin{example}[Garis Singgung Persekutuan Luar dan Dalam]
+  \hfill \\
+  1. Dua lingkaran memiliki jari-jari $15\text{ cm}$ dan $5\text{ cm}$. Jika panjang garis singgung persekutuan luarnya $24\text{ cm}$, tentukan jarak antara kedua pusat lingkaran tersebut! \\
+  2. Dua lingkaran berjari-jari $8\text{ cm}$ dan $7\text{ cm}$ memiliki jarak antarpusat $25\text{ cm}$. Tentukan panjang garis singgung persekutuan dalamnya!
+  
+  \textbf{Penyelesaian:}
+  \\ \textbf{Bagian 1 (GSPL):}
+  \[\begin{aligned}
+    l^2 &= p^2 - (R - r)^2 \\
+    24^2 &= p^2 - (15 - 5)^2 \\
+    576 &= p^2 - 10^2 \\
+    576 &= p^2 - 100 \\
+    p^2 &= 576 + 100 = 676 \\
+    p &= \sqrt{676} = 26\text{ cm}
+  \end{aligned}\]
+  
+  \textbf{Bagian 2 (GSPD):}
+  \[\begin{aligned}
+    d &= \sqrt{p^2 - (R + r)^2} \\
+    &= \sqrt{25^2 - (8 + 7)^2} \\
+    &= \sqrt{625 - 15^2} \\
+    &= \sqrt{625 - 225} \\
+    &= \sqrt{400} = 20\text{ cm}
+  \end{aligned}\]
+\end{example}
