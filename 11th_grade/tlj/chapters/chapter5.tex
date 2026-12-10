@@ -1,0 +1,63 @@
+\section{Fondasi Komunikasi Data dan Arsitektur Jaringan}
+
+Komunikasi data adalah proses transfer informasi digital maupun analog antara dua atau lebih entitas melalui media transmisi dengan mengikuti sekumpulan aturan formal yang disepakati bersama (\textit{protokol}). Dalam konteks layanan jaringan modern, proses ini tidak hanya memindahkan bit dari satu titik ke titik lain, melainkan menjaga keutuhan semantik, urutan, ketepatan waktu, serta efisiensi penggunaan sumber daya jaringan.
+
+\subsection{Model Berlapis: OSI dan TCP/IP}
+
+Arsitektur jaringan berlapis memisahkan fungsi komunikasi menjadi beberapa tingkat abstraksi yang terstandar agar setiap lapisan memiliki tanggung jawab yang jelas dan dapat dikembangkan secara independen tanpa merusak lapisan lain.
+
+\begin{itemize}
+    \item \textbf{Lapisan Aplikasi, Presentasi, dan Sesi (Layer 7--5 OSI):} Lapisan aplikasi menyediakan antarmuka layanan jaringan langsung ke perangkat lunak pengguna (seperti HTTP, DNS, SIP, atau RTP). Lapisan presentasi menangani representasi data, sintaks, kompresi, dan enkripsi/dekripsi agar format data dapat dipahami antar-sistem yang berbeda. Lapisan sesi mengatur pembukaan, pemeliharaan, sinkronisasi, dan penutupan dialog/sesi komunikasi antar-aplikasi.
+    \item \textbf{Lapisan Transport (Layer 4 OSI):} Mengatur komunikasi \textit{end-to-end} antar-proses aplikasi menggunakan nomor \textit{port}. Pada protokol berorientasi koneksi seperti TCP, lapisan ini melakukan segmentasi aliran data, penomoran urutan (\textit{sequence numbering}) untuk penyusunan ulang di tujuan, \textit{acknowledgement}, kontrol aliran (\textit{flow control} berbasis \textit{window}), serta pengendalian kongesti. Pada protokol tanpa koneksi seperti UDP, pengiriman dilakukan lebih ringan tanpa jaminan pengiriman ulang sehingga cocok untuk lalu lintas \textit{real-time} yang sensitif terhadap latensi.
+    \item \textbf{Lapisan Jaringan / Network (Layer 3 OSI):} Menangani pengalamatan logis global (seperti alamat IP) dan penentuan jalur (\textit{routing}) paket melintasi berbagai jaringan yang saling terhubung (\textit{internetwork}) hingga mencapai \textit{host} tujuan.
+    \item \textbf{Lapisan Data Link (Layer 2 OSI):} Mengatur akses media bersama (\textit{media access control}), pengalamatan fisik/perangkat keras lokal (seperti MAC address), pembingkaian (\textit{framing}), serta deteksi kesalahan tingkat tautan (seperti FCS/CRC) pada satu segmen tautan langsung.
+    \item \textbf{Lapisan Fisik (Layer 1 OSI):} Menentukan karakteristik elektrik, optik, atau gelombang elektromagnetik, pengkodean sinyal/bit, modulasi, konektor, topologi fisik, serta laju simbol/bit pada media transmisi.
+\end{itemize}
+
+Dalam implementasi jaringan internet praktis, model referensi 7 lapis OSI dipetakan ke dalam arsitektur \textbf{TCP/IP} (umumnya dipandang sebagai 4 lapis: \textit{Application}, \textit{Transport}, \textit{Internet}, dan \textit{Network Access}/Link), di mana fungsi \textit{Presentation} dan \textit{Session} umumnya diserap ke dalam lapisan aplikasi atau protokol terkait.
+
+\subsection{Enkapsulasi, Dekapsulasi, dan Unit Data Protokol (PDU)}
+
+Saat data bergerak dari lapisan atas menuju media fisik di sisi pengirim, setiap lapisan membungkus data dari lapisan di atasnya dengan menambahkan informasi kendali berupa \textit{header} (dan pada beberapa protokol \textit{data link}, juga \textit{trailer}). Proses ini disebut \textbf{enkapsulasi}, dan setiap unit yang terbentuk pada lapisan tertentu dikenal sebagai \textit{Protocol Data Unit} (PDU):
+
+\begin{enumerate}
+    \item \textbf{Data / Pesan:} Payload mentah yang dihasilkan oleh lapisan aplikasi (sering kali sudah melalui pemformatan atau enkripsi/kompresi).
+    \item \textbf{Segment / Datagram (Layer Transport):} Data dipecah menjadi potongan-potongan berukuran sesuai agar efisien dan sesuai batas MTU jaringan; \textit{header} transport menambahkan \textit{source port}, \textit{destination port}, \textit{sequence number}, \textit{acknowledgement number}, \textit{flags}, dan \textit{checksum}.
+    \item \textbf{Packet (Layer Network):} \textit{Segment} dibungkus dengan \textit{header} jaringan yang memuat \textit{source IP}, \textit{destination IP}, TTL/\textit{hop limit}, dan identifikasi protokol lapisan atas.
+    \item \textbf{Frame (Layer Data Link):} \textit{Packet} dibungkus dengan \textit{header} dan \textit{trailer} tautan yang memuat alamat fisik asal dan tujuan, tipe protokol \textit{network}, serta nilai pemeriksaan kesalahan (\textit{frame check sequence}).
+    \item \textbf{Bit / Sinyal Fisik (Layer Physical):} \textit{Frame} dikonversi menjadi deretan bit yang direpresentasikan sebagai pulsa tegangan listrik, pulsa cahaya, atau gelombang radio termodulasi.
+\end{enumerate}
+
+Di sisi penerima, terjadi proses kebalikan yang disebut \textbf{dekapsulasi}: lapisan fisik membaca sinyal menjadi bit, lapisan \textit{data link} memverifikasi integritas \textit{frame} dan melepas \textit{header/trailer} tautan, lapisan \textit{network} memeriksa alamat IP tujuan dan melepas \textit{header} IP, lapisan \textit{transport} menyusun ulang urutan \textit{segment} dan meneruskannya ke \textit{port} aplikasi yang tepat, hingga data utuh diterima aplikasi tujuan.
+
+\subsection{Anatomi dan Aturan Protokol Komunikasi}
+
+Agar dua perangkat dapat saling memahami tanpa ambiguitas, protokol komunikasi mendefinisikan tiga aspek fundamental:
+
+\begin{itemize}
+    \item \textbf{Sintaks (Syntax):} Mengatur struktur, tata letak, dan format data—termasuk panjang bidang (\textit{field}), urutan bit/\textit{byte}, pengkodean karakter, dan tipe data. Kesalahan sintaks menyebabkan paket tidak dapat diparse dengan benar.
+    \item \textbf{Semantik (Semantics):} Menentukan makna dari setiap bagian bit atau \textit{field} kontrol, serta bagaimana entitas merespons kondisi tertentu—termasuk mekanisme \textit{flow control} (mencegah pengirim membanjiri penerima yang buffers-nya penuh), \textit{error control} (deteksi kerusakan, retransmisi, atau \textit{error correction}), dan prosedur \textit{state machine} koneksi.
+    \item \textbf{Pewaktuan (Timing):} Mengatur kapan data boleh dikirim, laju pengiriman yang diizinkan, batas waktu tunggu (\textit{timeout}) sebelum retransmisi atau pemutusan sesi, serta sinkronisasi waktu antar-perangkat (sangat krusial pada komunikasi suara dan data \textit{real-time}).
+\end{itemize}
+
+\subsection{Media Transmisi dan Karakteristik Kanal}
+
+Media transmisi terbagi menjadi media terpandu (\textit{guided media}) yang mengarahkan sinyal di sepanjang jalur fisik tertentu, dan media tidak terpandu (\textit{unguided media}) yang merambatkan gelombang elektromagnetik melalui ruang bebas/atmosfer.
+
+\begin{itemize}
+    \item \textbf{Kabel Tembaga (\textit{Twisted Pair} dan \textit{Coaxial}):} Menghantarkan sinyal listrik. Pemilinan pasangan kawat pada \textit{twisted pair} (seperti UTP/STP) berfungsi menekan \textit{electromagnetic interference} (EMI) dan \textit{crosstalk} antar-pasangan. Kabel koaksial memiliki konduktor pusat dengan perisai konsentris yang lebih tahan gangguan pada frekuensi lebih tinggi dibanding UTP standar, namun tetap mengalami atenuasi yang meningkat seiring frekuensi dan jarak.
+    \item \textbf{Serat Optik (\textit{Fiber Optic}):} Menghantarkan sinyal cahaya (umumnya laser atau LED pada panjang gelombang inframerah) melalui prinsip pemantulan internal total (\textit{total internal reflection}) di dalam inti (\textit{core}) kaca atau plastik yang diselubungi \textit{cladding}. Keunggulannya terletak pada \textit{bandwidth} yang sangat besar, atenuasi rendah untuk jarak jauh, imunitas penuh terhadap interferensi elektromagnetik dan \textit{ground loop}, serta keamanan fisik yang lebih baik terhadap penyadapan induktif.
+    \item \textbf{Media Nirkabel (\textit{Wireless} / Gelombang Elektromagnetik):} Memanfaatkan spektrum frekuensi radio (RF) dan gelombang mikro (\textit{microwave}) tanpa kabel fisik. Sangat fleksibel untuk mobilitas dan area geografis yang sulit dijangkau kabel, tetapi menghadapi tantangan propagasi seperti \textit{free-space path loss}, \textit{multipath fading}, interferensi kanal, keterbatasan spektrum berlisensi, serta ketergantungan pada \textit{line-of-sight} (terutama pada frekuensi tinggi).
+\end{itemize}
+
+Kualitas kanal komunikasi dipengaruhi oleh parameter fisik dan matematis seperti \textit{bandwidth} kanal, kapasitas kanal maksimum (seperti batas Shannon--Hartley, $C = B \log_2(1 + \text{SNR})$), atenuasi (pelemahan daya sinyal), \textit{noise} (derau termal, impuls, interferensi), distorsi, serta latensi total yang terdiri atas latensi propagasi, transmisi, pemrosesan, dan antrean (\textit{queuing}).
+
+\subsection{Mekanisme Pengiriman dan Switching}
+
+Dalam jaringan komunikasi, perpindahan data antar-simpul dapat berlangsung melalui mekanisme yang berbeda bergantung pada arsitektur jaringan:
+
+\begin{itemize}
+    \item \textbf{Circuit Switching vs. Packet Switching:} \textit{Circuit switching} membangun jalur komunikasi dedikasi sebelum transfer data dimulai dan mempertahankannya selama sesi berlangsung (tradisional pada jaringan telepon PSTN), sehingga latensi dan \textit{bandwidth} kanal relatif konstan tetapi kurang efisien saat jalur menganggur. \textit{Packet switching} memecah data menjadi paket-paket yang dikirim secara dinamis melalui jaringan berbagi sumber daya, memberikan efisiensi pemanfaatan \textit{bandwidth} yang tinggi namun memperkenalkan variabilitas \textit{delay} (\textit{jitter}) dan potensi \textit{packet loss} saat terjadi kongesti.
+    \item \textbf{Unicast, Multicast, dan Broadcast:} \textit{Unicast} mengirimkan data dari satu pengirim ke satu penerima spesifik. \textit{Multicast} mengirimkan satu aliran data dari satu atau beberapa sumber ke sekelompok penerima yang terdaftar dalam grup tertentu tanpa menduplikasi aliran secara manual di sisi pengirim per penerima. \textit{Broadcast} mengirimkan paket ke seluruh perangkat dalam satu \textit{broadcast domain} lokal.
+    \item \textbf{Switching di Layer 2 dan Layer 3:} \textit{Switch} Layer 2 meneruskan \textit{frame} berdasarkan tabel pemetaan MAC address dalam satu LAN/VLAN, sedangkan \textit{router} Layer 3 memeriksa alamat IP tujuan dan menggunakan tabel \textit{routing} (statis atau dinamis) untuk meneruskan \textit{packet} antar-jaringan yang berbeda.
+\end{itemize}

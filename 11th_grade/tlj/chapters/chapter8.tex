@@ -1,0 +1,33 @@
+\section{Komunikasi Satelit}
+
+Komunikasi satelit adalah sistem transmisi informasi jarak jauh yang menggunakan satelit buatan di orbit bumi sebagai stasiun \textit{relay} atau pemroses sinyal gelombang mikro untuk menghubungkan stasiun bumi, terminal pengguna, atau jaringan terestrial di wilayah yang luas maupun terpencil.
+
+\subsection{Arsitektur Sistem dan Alur Transmisi}
+
+Sistem komunikasi satelit umumnya terdiri atas segmen angkasa (\textit{space segment}), segmen bumi (\textit{ground segment}), dan tautan komunikasi (\textit{radio link}) yang menghubungkan keduanya:
+
+\begin{itemize}
+    \item \textbf{Segmen Angkasa dan Transponder:} Satelit membawa \textit{payload} komunikasi berupa antena dan \textit{transponder}. \textit{Transponder} menerima sinyal lemah dari bumi, melakukan penguatan (\textit{amplification}), serta sering kali menggeser frekuensi (\textit{frequency translation}) sebelum memancarkannya kembali ke bumi agar sinyal masuk dan sinyal keluar tidak saling mengganggu. Pada satelit yang lebih maju, juga terdapat \textit{on-board processing} dan \textit{inter-satellite links} (ISL) untuk meneruskan trafik antar-satelit di orbit.
+    \item \textbf{Segmen Bumi (\textit{Earth Station} dan Terminal Pengguna):} Terdiri atas stasiun bumi utama (\textit{gateway}) dengan antena parabola/terarah berdaya dan gain tinggi, pusat kendali operasi satelit (\textit{TT\&C — Telemetry, Tracking, and Command}), serta terminal pengguna (seperti VSAT, terminal maritim/penerbangan, atau antena pengguna satelit broadband).
+    \item \textbf{\textit{Uplink} dan \textit{Downlink}:} Jalur transmisi sinyal dari stasiun bumi menuju satelit disebut \textit{uplink}, sedangkan jalur pengiriman kembali sinyal dari satelit menuju stasiun bumi atau terminal penerima disebut \textit{downlink}. Perbedaan frekuensi \textit{uplink} dan \textit{downlink} umum digunakan untuk mencegah interferensi balik pada transponder.
+\end{itemize}
+
+\subsection{Jenis Orbit dan Karakteristiknya}
+
+Ketinggian dan kemiringan orbit satelit menentukan periode orbit, kecepatan gerak relatif terhadap permukaan bumi, luas cakupan, serta latensi (\textit{propagation delay}) sinyal:
+
+\begin{itemize}
+    \item \textbf{GEO (\textit{Geostationary Earth Orbit}):} Berada di orbit lingkaran tinggi sekitar $35.786\text{ km}$ di atas bidang ekuator dengan periode orbit sama dengan rotasi bumi ($\approx 24\text{ jam}$). Dari sudut pandang pengamat di permukaan bumi, satelit GEO tampak ``diam'' di satu posisi langit sehingga antena bumi tidak perlu melacak pergerakan satelit dan satu satelit mampu mencakup area geografis yang sangat luas. Namun, jarak tempuh sinyal yang sangat jauh menghasilkan \textit{propagation delay} yang cukup besar (sekitar $240\text{--}280\text{ ms}$ satu arah, atau lebih dari $500\text{ ms}$ \textit{round-trip} belum termasuk pemrosesan jaringan), sehingga kurang ideal untuk aplikasi interaktif atau \textit{real-time} yang sangat sensitif terhadap latensi.
+    \item \textbf{MEO (\textit{Medium Earth Orbit}):} Berada pada ketinggian menengah di antara LEO dan GEO (umumnya sekitar $2.000\text{ km}$ hingga di bawah orbit GEO). MEO menawarkan kompromi antara latensi yang lebih rendah daripada GEO dan cakupan per satelit yang lebih luas daripada LEO, serta banyak dimanfaatkan untuk sistem navigasi global maupun layanan komunikasi tertentu.
+    \item \textbf{LEO (\textit{Low Earth Orbit}):} Berada pada orbit rendah (umumnya sekitar $500\text{ km}$ hingga $2.000\text{ km}$ di atas permukaan bumi). Karena jaraknya jauh lebih dekat ke bumi, \textit{propagation delay} jauh lebih kecil sehingga sangat mendukung layanan komunikasi data \textit{real-time}, suara interaktif, dan akses internet berlatensi rendah. Satelit LEO dikelompokkan pula berdasarkan karakteristik/kapasitas dan spektrum operasinya (seperti \textit{Little LEO}, \textit{Big LEO}, dan \textit{Mega LEO} / konstelasi pita frekuensi lebih tinggi). Karena satelit LEO bergerak cepat relatif terhadap permukaan bumi, sistem LEO umumnya menggunakan konstelasi banyak satelit, pelacakan/beam steering, serta \textit{handover} antar-satelit atau \textit{gateway} agar koneksi tetap berkesinambungan.
+\end{itemize}
+
+\subsection{Keunggulan, Keterbatasan, dan Penerapan pada Wilayah Terpencil}
+
+Komunikasi satelit sangat relevan untuk menjangkau wilayah kepulauan, pegunungan, pedalaman, atau daerah pascabencana yang belum memiliki infrastruktur kabel serat optik maupun jaringan terestrial (seperti menara seluler atau \textit{microwave link} darat):
+
+\begin{itemize}
+    \item \textbf{Keunggulan:} Mampu menyediakan konektivitas langsung melintasi hambatan geografis (lautan, pegunungan, hutan) tanpa penarikan kabel atau pembangunan menara \textit{relay} di setiap pulau/lembah, mendukung siaran/multicast ke area luas sekaligus, serta dapat digelar relatif cepat untuk kebutuhan darurat atau lokasi terpencil.
+    \item \textbf{Keterbatasan dan Tantangan Teknis:} Memerlukan \textit{line-of-sight} (LoS) yang relatif bebas halangan fisik besar, menghadapi \textit{free-space path loss} dan latensi (terutama pada orbit tinggi), serta rentan terhadap redaman atmosfer dan cuaca seperti \textit{rain fade} pada pita frekuensi tinggi. Selain itu, biaya perangkat terminal, kapasitas spektrum, dan biaya operasional/layanan sering kali lebih tinggi dibanding jaringan terestrial padat penduduk.
+    \item \textbf{Pemilihan Solusi untuk Layanan \textit{Real-Time}:} Apabila layanan membutuhkan komunikasi data \textit{real-time} dengan \textit{delay} minimal di wilayah kepulauan atau pegunungan tanpa infrastruktur terestrial, pendekatan satelit orbit rendah (\textbf{LEO}) lebih sesuai dibandingkan GEO karena jarak propagasi yang jauh lebih pendek menekan latensi secara signifikan.
+\end{itemize}

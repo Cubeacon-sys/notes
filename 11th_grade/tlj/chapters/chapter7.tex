@@ -1,0 +1,66 @@
+\section{RoIP (\textit{Radio over IP}) dan Radio \textit{Streaming} Internet}
+
+Dalam layanan jaringan modern, komunikasi suara dan audio berbasis IP terbagi menjadi dua pendekatan yang berbeda tujuan maupun arsitekturnya: \textbf{RoIP (\textit{Radio over IP})} yang menghubungkan radio komunikasi dua arah ke jaringan IP untuk koordinasi/operasional, serta \textbf{radio \textit{streaming} internet} yang mendistribusikan aliran audio secara berkelanjutan ke banyak pendengar melalui jaringan IP/internet.
+
+\subsection{RoIP (\textit{Radio over IP})}
+
+\textit{Radio over IP} (RoIP) adalah teknologi yang menjembatani sistem komunikasi radio dua arah konvensional (seperti \textit{handy talky} / HT atau \textit{mobile/base rig} VHF/UHF) dengan jaringan berbasis IP (LAN, WAN, maupun internet). Tujuannya agar suara dan sinyal kontrol radio tidak lagi terbatas pada jarak jangkauan gelombang RF lokal maupun hambatan topografi.
+
+\subsubsection{Prinsip Kerja dan Sinyal Kontrol Radio}
+
+Radio dua arah konvensional umumnya beroperasi secara \textit{half-duplex} pada kanal frekuensi tertentu (bergantian antara mode kirim dan terima). Agar dapat dilewatkan melalui jaringan IP, sistem RoIP memroses dua komponen utama:
+
+\begin{itemize}
+    \item \textbf{Sinyal Audio Suara:} Suara analog dari mikrofon/speaker radio dicuplik, dikompresi, dan dikodekan menjadi paket digital menggunakan \textit{codec} audio (seperti G.711, Opus, atau \textit{codec} khusus suara/komunikasi radio) sebelum dikirim melalui paket IP.
+    \item \textbf{Sinyal Kontrol dan Status Kanal:} Selain audio, radio dua arah memiliki sinyal kontrol yang menandakan status operasional kanal, antara lain \textbf{PTT (\textit{Push-To-Talk})} sebagai pemicu transmisi suara, \textbf{COS/COR (\textit{Carrier Operated Switch / Relay})} sebagai penanda bahwa penerima radio sedang mendeteksi sinyal pembawa/aktivitas kanal, serta mekanisme penyaringan seperti \textit{squelch}, CTCSS, atau DCS.
+\end{itemize}
+
+\subsubsection{Komponen dan Arsitektur Sistem RoIP}
+
+Dalam arsitektur RoIP, perangkat domain radio (RF/audio) diintegrasikan dengan jaringan paket IP melalui sejumlah komponen:
+
+\begin{itemize}
+    \item \textbf{Perangkat Radio (\textit{Transceiver}):} Radio dua arah (HT, \textit{rig}, atau \textit{base station}) yang memancarkan dan menerima gelombang RF pada kanal yang dikonfigurasi.
+    \item \textbf{\textit{RoIP Interface} / \textit{Audio Interface}:} Antarmuka yang menghubungkan jalur audio (MIC/SPK) dan jalur sinyal kontrol (PTT/COS) dari perangkat radio ke unit pemrosesan/jaringan.
+    \item \textbf{\textit{IP Gateway}:} Mengonversi audio analog/digital dan sinyal kontrol radio menjadi paket IP (serta sebaliknya dari paket IP ke audio dan kontrol radio) agar dapat melintasi jaringan IP.
+    \item \textbf{Pengendali, \textit{Server}, \textit{Repeater}, dan Penghubung \textit{Client}:} Mengatur \textit{routing} audio antar-\textit{node} atau ruang kendali (\textit{dispatch console}), manajemen kanal/pengguna, serta menghubungkan perangkat \textit{client} tertentu (termasuk penghubung nirkabel seperti DECT) ke jaringan IP.
+\end{itemize}
+
+\subsubsection{Keunggulan, Keterbatasan, dan Kualitas Layanan}
+
+Keunggulan utama RoIP terletak pada perluasan jangkauan komunikasi radio lintas lokasi jauh melalui jaringan IP tanpa harus membangun infrastruktur \textit{repeater} RF fisik di setiap titik medan, serta kemudahan integrasi antar-kanal dan pemantauan terpusat.
+
+Namun, karena berjalan di atas jaringan paket IP, kualitas RoIP sangat sensitif terhadap kondisi jaringan \textit{real-time}:
+
+\begin{itemize}
+    \item \textbf{\textit{Latency} (Delay):} Jeda waktu pengiriman paket dari sumber ke tujuan; latensi yang terlalu tinggi dapat membuat pergantian bicara terasa lambat atau percakapan saling menimpa.
+    \item \textbf{\textit{Jitter}:} Variasi selisih waktu kedatangan antar-paket yang menyebabkan suara terdengar terputus-putus atau tidak rata.
+    \item \textbf{\textit{Packet Loss}:} Hilangnya paket di jaringan dapat menghilangkan sebagian suku kata maupun memengaruhi keandalan sinyal kontrol PTT/COS.
+    \item \textbf{Keamanan dan QoS:} Trafik RoIP memerlukan penerapan \textit{Quality of Service} (QoS) agar paket suara/kontrol diprioritaskan, serta pengamanan jaringan (seperti segmentasi VLAN, VPN, atau enkripsi) untuk mencegah penyadapan atau gangguan pada jaringan IP.
+\end{itemize}
+
+\subsection{Radio \textit{Streaming} Internet}
+
+Radio \textit{streaming} internet adalah layanan penyiaran audio berkelanjutan melalui jaringan IP/internet sehingga pendengar dapat menerima aliran suara secara \textit{live} maupun terjadwal tanpa mengunduh keseluruhan berkas audio terlebih dahulu.
+
+\subsubsection{Arsitektur dan Alur Distribusi}
+
+Distribusi siaran radio \textit{streaming} umumnya berlangsung melalui empat tahapan berurutan:
+
+\begin{enumerate}
+    \item \textbf{Sumber Audio (\textit{Audio Source}):} Perangkat atau perangkat lunak penghasil suara siaran, seperti mikrofon, \textit{audio mixer}, atau \textit{automation/playlist} siaran.
+    \item \textbf{\textit{Encoder} / \textit{Source Client}:} Aplikasi atau perangkat keras (misalnya BUTT, Mixxx, atau \textit{hardware encoder}) yang mengambil aliran audio, mengompresinya dengan \textit{codec} tertentu, dan mengirimkannya ke \textit{streaming server}.
+    \item \textbf{\textit{Streaming Server}:} Server media (seperti Icecast atau SHOUTcast) yang menerima aliran masuk dari \textit{encoder}, mengelola \textit{mountpoint}/kanal, dan mendistribusikan aliran tersebut ke banyak pendengar secara bersamaan.
+    \item \textbf{\textit{Client Player}:} Pemutar audio pada peramban web, aplikasi perangkat bergerak, atau \textit{media player} yang menerima aliran data dari server dan memutarnya kepada pendengar.
+\end{enumerate}
+
+\subsubsection{Format Audio, \textit{Bitrate}, \textit{Buffering}, dan Operasional}
+
+Kualitas dan kelancaran siaran radio \textit{streaming} ditentukan oleh beberapa parameter teknis dan operasional berikut:
+
+\begin{itemize}
+    \item \textbf{Format / \textit{Codec} Audio dan \textit{Bitrate}:} Format seperti MP3, AAC/AAC+, dan OGG menentukan metode kompresi audio serta kompatibilitasnya dengan server dan pemutar. \textit{Bitrate} (misalnya 64 kbps atau 128 kbps) memengaruhi kejernihan audio sekaligus besaran \textit{bandwidth} yang dibutuhkan per pendengar.
+    \item \textbf{\textit{Buffering} dan \textit{Delay}:} Pemutar di sisi pendengar menyimpan sebagian data audio ke dalam \textit{buffer} sebelum diputar untuk meredam fluktuasi kecepatan jaringan, yang secara alami menimbulkan jeda waktu (\textit{delay}) dibanding siaran langsung di studio.
+    \item \textbf{Konektivitas dan Konfigurasi Server:} Diperlukan jalur \textit{uplink} yang stabil dari sisi pengirim/studio, kapasitas \textit{bandwidth} dan koneksi server yang memadai untuk melayani beban pendengar, serta konfigurasi parameter koneksi yang tepat (seperti alamat \textit{host}/IP, \textit{port}, \textit{mountpoint}, autentikasi \textit{source}, dan dukungan format pada server).
+    \item \textbf{Aspek Pengelolaan dan Lisensi:} Penyelenggaraan siaran juga perlu memperhatikan manajemen akses pendengar, keberlangsungan layanan, serta hak siar/lisensi konten audio yang disiarkan.
+\end{itemize}

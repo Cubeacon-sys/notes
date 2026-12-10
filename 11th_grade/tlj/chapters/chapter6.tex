@@ -1,0 +1,50 @@
+\section{Infrastruktur Jaringan Komputer, Telepon, dan Seluler}
+
+Infrastruktur jaringan komunikasi merupakan fondasi fisik maupun logis yang memungkinkan pertukaran data, suara, dan sinyal kontrol antar-perangkat pada skala lokal, regional, maupun global. Dalam arsitektur layanan jaringan modern, infrastruktur jaringan komputer, jaringan telepon, dan jaringan seluler memiliki karakteristik perangkat dan mekanisme kerja masing-masing, tetapi saling terhubung melalui jaringan transmisi bersama dan protokol berbasis paket.
+
+\subsection{Infrastruktur Jaringan Komputer}
+
+Jaringan komputer menghubungkan berbagai simpul komputasi (\textit{host}) untuk bertukar data dan berbagi sumber daya melalui media transmisi terpandu maupun nirkabel.
+
+\begin{itemize}
+    \item \textbf{Perangkat Ujung (\textit{End Devices}):} Meliputi \textit{workstation}, komputer pribadi, \textit{server}, perangkat penyimpanan terpusat, \textit{printer} jaringan, dan perangkat IoT. Setiap perangkat memiliki \textit{Network Interface Card} (NIC) dengan alamat fisik (\textit{MAC address}) serta konfigurasi logis (\textit{IP address}) untuk berkomunikasi di jaringan.
+    \item \textbf{Perangkat Interkoneksi Lokal (Layer 1--2):} \textit{Repeater} dan \textit{hub} bekerja di lapisan fisik untuk menguatkan atau meneruskan sinyal; \textit{hub} meneruskan bit ke seluruh \textit{port} tanpa penyaringan sehingga berada dalam satu \textit{collision domain}. \textit{Switch} (khususnya \textit{managed switch} Layer 2) membaca alamat MAC asal dan tujuan untuk meneruskan \textit{frame} secara terarah ke \textit{port} tujuan, memisahkan \textit{collision domain} per-\textit{port}, serta mendukung \textit{Virtual LAN} (VLAN) untuk segmentasi lalu lintas. \textit{Wireless Access Point} (WAP) menghubungkan perangkat nirkabel berbasis standar IEEE 802.11 (Wi-Fi) ke jaringan kabel lokal.
+    \item \textbf{Perangkat \textit{Routing} dan Keamanan Batas (Layer 3+):} \textit{Router} menghubungkan antar-\textit{subnet} atau jaringan yang berbeda (seperti LAN ke WAN atau internet), menentukan jalur terbaik menggunakan tabel \textit{routing} (statis maupun dinamis seperti OSPF atau BGP), dan meneruskan \textit{packet} berdasarkan alamat IP tujuan. Perangkat \textit{firewall}, \textit{gateway}, dan translasi alamat jaringan (NAT) berfungsi menyaring lalu lintas sesuai kebijakan keamanan, memetakan alamat privat ke alamat publik, serta menjadi penghubung antar-domain jaringan.
+    \item \textbf{Media Transmisi dan Sistem Pengabelan Terstruktur:} Mencakup kabel pasangan terpilin (\textit{twisted pair} seperti Cat5e, Cat6, dan Cat6a) untuk jalur akses lokal, kabel serat optik (\textit{single-mode} dan \textit{multi-mode}) untuk jalur \textit{backbone} berkecepatan tinggi dan jarak jauh, serta \textit{patch panel}, \textit{rack}, dan ruang distribusi (MDF/IDF).
+\end{itemize}
+
+\subsection{Infrastruktur Jaringan Telepon}
+
+Jaringan telepon berawal dari \textit{Public Switched Telephone Network} (PSTN) yang dirancang untuk komunikasi suara dua arah secara \textit{real-time} menggunakan prinsip \textit{circuit switching} (pembentukan jalur komunikasi khusus selama sesi panggilan), lalu berkembang ke transmisi digital (ISDN/TDM) dan arsitektur berbasis IP (\textit{Voice over IP} / VoIP dan \textit{IP Multimedia Subsystem}).
+
+\begin{itemize}
+    \item \textbf{Perangkat Pelanggan (\textit{Customer Premises Equipment} / CPE):} Perangkat di sisi pengguna seperti pesawat telepon analog (POTS), \textit{IP phone}, atau \textit{Analog Telephone Adapter} (ATA) yang mengonversi sinyal suara analog menjadi paket suara digital.
+    \item \textbf{Jaringan Akses (\textit{Local Loop}):} Jalur penghubung dari lokasi pelanggan ke kantor sentral telepon terdekat (\textit{Central Office} / CO), yang pada infrastruktur lama menggunakan pasangan kabel tembaga dan pada jaringan modern beralih ke serat optik atau akses broadband berbasis IP.
+    \item \textbf{Sentral Telepon dan Perangkat \textit{Switching}:} \textit{Local exchange} (\textit{Central Office}) serta \textit{tandem} atau \textit{transit switch} melayani penyambungan panggilan lokal maupun antar-wilayah. Pada sistem \textit{circuit-switched}, proses penyambungan, pengawasan, dan pemutusan panggilan diatur melalui kanal pensinyalan (\textit{signaling}) seperti SS7. Pada arsitektur VoIP/modern, fungsi kontrol panggilan dipisahkan ke \textit{softswitch} atau \textit{SIP server}, aliran suara diangkut menggunakan protokol \textit{real-time} (seperti RTP), dan \textit{media gateway} atau \textit{Session Border Controller} (SBC) menjembatani domain suara dengan jaringan IP serta menjaga keamanan batas sesi.
+    \item \textbf{\textit{Trunking} dan Interkoneksi:} Penghubung berkapasitas banyak kanal antar-sentral atau antar-penyelenggara layanan (seperti \textit{trunk} E1/T1 pada jaringan TDM atau \textit{SIP trunk} pada jaringan IP) untuk membawa banyak panggilan secara bersamaan.
+\end{itemize}
+
+\subsection{Infrastruktur Jaringan Seluler}
+
+Jaringan seluler membagi area geografis menjadi sel-sel yang dilayani pemancar/penerima radio agar frekuensi radio dapat digunakan ulang (\textit{frequency reuse}) dan perangkat bergerak dapat tetap terhubung saat berpindah lokasi.
+
+\subsubsection{Subsistem Akses Radio (\textit{Radio Access Network} / RAN)}
+
+\begin{itemize}
+    \item \textbf{BTS (\textit{Base Transceiver Station}):} Perangkat stasiun pemancar dan penerima gelombang radio (umumnya terhubung dengan antena sektoral atau omnidireksional pada menara/situs seluler) yang berkomunikasi langsung melalui antarmuka udara (\textit{air interface} / RF) dengan perangkat pelanggan. BTS menangani modulasi dan demodulasi sinyal, penguatan daya RF, serta transmisi dan penerimaan sinyal radio.
+    \item \textbf{BSC (\textit{Base Station Controller}):} Mengendalikan dan mengelola sejumlah BTS di bawah cakupan wilayahnya, mencakup alokasi kanal dan sumber daya radio, pengaturan daya pancar, serta koordinasi proses \textit{handover} ketika pelanggan berpindah dari satu sel atau BTS ke BTS lain. Pada arsitektur generasi yang lebih baru seperti LTE dan 5G, fungsi RAN berevolusi menjadi \textit{eNodeB} dan \textit{gNodeB} dengan pendekatan pemisahan unit kontrol dan unit terdistribusi (seperti CU/DU).
+\end{itemize}
+
+\subsubsection{Subsistem Inti, Pensinyalan, Layanan, dan \textit{Billing} (\textit{Core Network})}
+
+\begin{itemize}
+    \item \textbf{MSC (\textit{Mobile Switching Center}):} Pusat pengendali panggilan dan mobilitas dalam jaringan seluler yang mengatur pembentukan serta pengalihan (\textit{routing}) panggilan suara/layanan, pelacakan mobilitas pelanggan antar-area layanan, koordinasi \textit{handover} lintas wilayah, serta komunikasi dengan basis data pelanggan.
+    \item \textbf{Basis Data Pelanggan (HLR / HSS / UDM):} Menyimpan data profil pelanggan, hak akses layanan, informasi autentikasi dan keamanan, serta catatan lokasi terkini perangkat agar panggilan atau data dapat diteruskan ke lokasi yang tepat.
+    \item \textbf{SMSC (\textit{Short Message Service Center}):} Elemen jaringan yang menerima, menyimpan sementara (\textit{store-and-forward}), dan mengirimkan pesan singkat (SMS) ke perangkat tujuan, termasuk menangani pengiriman ulang apabila perangkat tujuan sedang tidak terjangkau atau berada di luar jangkauan.
+    \item \textbf{Sistem \textit{Billing}, \textit{Charging}, dan AAA:} Mencatat durasi panggilan, volume pemakaian data, atau penggunaan layanan untuk perhitungan pulsa prabayar maupun tagihan pascabayar, serta mendukung autentikasi, otorisasi, dan akuntansi (\textit{Authentication, Authorization, and Accounting}) akses jaringan.
+    \item \textbf{Gerbang Data Paket (SGSN / GGSN dan EPC / 5GC):} Mengelola pengiriman data paket bergerak serta menghubungkan trafik data pelanggan ke jaringan paket eksternal seperti internet atau jaringan privat perusahaan (misalnya melalui SGSN/GGSN pada jaringan generasi sebelumnya, atau elemen \textit{control plane} dan \textit{user plane} pada arsitektur paket modern).
+\end{itemize}
+
+\subsection{Keterkaitan dan Perbedaan Utama}
+
+Jaringan komputer berfokus pada pengiriman paket data dan berbagi sumber daya antar-\textit{host}, jaringan telepon berfokus pada penyampaian suara dan pensinyalan panggilan, sedangkan jaringan seluler menambahkan dukungan mobilitas tinggi dan manajemen sumber daya radio berbasis sel. Dalam praktik layanan jaringan modern, ketiganya saling melengkapi: lalu lintas suara dan seluler banyak diangkut di atas jaringan \textit{backbone} IP dan serat optik, sementara layanan seperti \textit{Voice over IP} maupun \textit{Radio over IP} (RoIP) memanfaatkan jaringan IP untuk memperluas jangkauan komunikasi suara dan radio melintasi batas infrastruktur konvensional.
