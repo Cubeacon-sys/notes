@@ -1,0 +1,69 @@
+\section{Matematika Diskret Dasar}
+\subsection{Pendahuluan}
+Matematika diskret mempelajari sifat bilangan bulat, logika, kombinatorika, dan graf sebagai fondasi ilmu komputer serta pemrograman kompetitif. Pada Bab 2 buku \textit{Pemrograman Kompetitif Dasar}, topik utamanya mencakup aritmetika modular, bilangan prima, FPB dan KPK, \textit{Pigeonhole Principle} (PHP), serta kombinatorika.
+
+\subsection{Aritmetika Modular}
+Operator modulo (\texttt{mod} atau \texttt{\%}) menghasilkan sisa hasil bagi $a$ oleh $m$. Sifat dasar yang sering dipakai untuk mencegah \textit{integer overflow} pada perkalian atau perpangkatan besar:
+\begin{itemize}
+    \item $(a + b) \bmod m = ((a \bmod m) + (b \bmod m)) \bmod m$
+    \item $(a - b) \bmod m = ((a \bmod m) - (b \bmod m)) \bmod m$
+    \item $(a \times b) \bmod m = ((a \bmod m) \times (b \bmod m)) \bmod m$
+    \item $a^b \bmod m$ dihitung bertahap dengan reduksi modulo agar nilai tidak meluap
+    \item $(-a) \bmod m = (-(a \bmod m) + m) \bmod m$
+\end{itemize}
+\textbf{Catatan pembagian:} Operasi pembagian tidak langsung distributif terhadap modulo, yakni $\frac{a}{b} \bmod m \neq \frac{a \bmod m}{b \bmod m} \bmod m$. Dalam aritmetika modular, pembagian direpresentasikan sebagai $(a \times b^{-1}) \bmod m$ menggunakan \textit{modular multiplicative inverse}.
+
+\subsection{Bilangan Prima}
+Bilangan prima adalah bilangan bulat positif yang memiliki tepat dua faktor (1 dan dirinya sendiri), sedangkan bilangan komposit memiliki lebih dari dua faktor.
+
+\subsubsection{Uji Keprimaan (\textit{Primality Testing})}
+\begin{itemize}
+    \item \textbf{Naif ($O(N)$):} Memeriksa pembagi dari $2$ hingga $N-1$.
+    \item \textbf{Akar kuadrat ($O(\sqrt{N})$):} Jika $N = a \times b$ dengan $a \le b$, maka $a \le \sqrt{N}$; cukup menguji hingga $i \times i \le N$.
+\end{itemize}
+
+\subsubsection{Pembangkitan Bilangan Prima (\textit{Prime Generation})}
+\begin{itemize}
+    \item \textbf{Iterasi + uji prima:} Menguji tiap bilangan $2 \dots N$ dengan kompleksitas $O(N\sqrt{N})$.
+    \item \textbf{\textit{Sieve of Eratosthenes}:} Mengeliminasi kelipatan bilangan prima mulai dari $j = i \times i$ karena kelipatan $2i, \dots, (i-1)i$ sudah tereliminasi sebelumnya. Memori $O(N)$ dan waktu $O(N \log(\log N))$.
+\end{itemize}
+
+\subsection{FPB dan KPK}
+Melalui faktorisasi prima, FPB mengambil pangkat terkecil tiap faktor prima persekutuan dan KPK mengambil pangkat terbesar. Hubungan keduanya:
+\[
+\text{KPK}(a, b) = \frac{a \times b}{\text{FPB}(a, b)}
+\]
+Untuk menghitung $\text{FPB}(a, b)$ secara efisien digunakan \textbf{Algoritma Euclid} dengan kompleksitas $O(\log(\min(a, b)))$: jika $b = 0$ kembalikan $a$, jika tidak panggil rekursif $\text{Euclid}(b, a \bmod b)$.
+
+\subsection{\textit{Pigeonhole Principle} (PHP)}
+Jika terdapat $N$ objek (burung) dan $M$ wadah (sangkar) dengan $N > M$, maka paling sedikit satu wadah berisi minimal $\lceil N/M \rceil$ objek.
+
+Pada contoh \textbf{Subhimpunan Terbagi} (array $A$ berukuran $N$), prefix sum $\text{sum}(k) = \sum_{i=1}^{k} A[i]$ memiliki $N+1$ indeks ($0 \dots N$) tetapi hanya $N$ kemungkinan nilai sisa $\text{sum}(x) \bmod N$. Berdasarkan PHP, pasti ada dua indeks $a < b$ dengan sisa sama sehingga jumlah subbarisan $A[a+1 \dots b]$ habis dibagi $N$.
+
+\subsection{Kombinatorika}
+\begin{itemize}
+    \item \textbf{Aturan perkalian:} Proses dengan $N$ subproses independen masing-masing $a_i$ cara menghasilkan $\prod_{i=1}^{N} a_i$ cara.
+    \item \textbf{Aturan penjumlahan:} Himpunan proses saling lepas $H_1, \dots, H_N$ menghasilkan $\sum_{i=1}^{N} |H_i|$ cara (bila beririsan, gunakan prinsip inklusi-eksklusi).
+    \item \textbf{Aturan pembagian (redundansi):} Membagi total susunan dengan banyaknya susunan yang dianggap ekuivalen.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Konsep} & \textbf{Rumus} \\
+\midrule
+Permutasi $r$ dari $n$ & $P(n, r) = \dfrac{n!}{(n - r)!}$ \\
+Permutasi elemen berulang & $P_{r_1,\dots,r_k}^{n} = \dfrac{n!}{r_1!\, r_2!\, \cdots\, r_k!}$ \\
+Permutasi melingkar & $P_{(\text{melingkar})}^{n} = (n - 1)!$ \\
+Kombinasi $r$ dari $n$ & $C(n, r) = \dfrac{n!}{(n - r)!\, r!}$ \\
+Kombinasi dengan perulangan & $C_{r-1}^{n+r-1} = \dfrac{(n + r - 1)!}{n!\, (r - 1)!}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Segitiga Pascal}
+Koefisien binomial memenuhi identitas rekursif:
+\[
+C(n, r) = C(n-1, r-1) + C(n-1, r)
+\]
+dengan nilai batas $C(i, 0) = 1$ dan $C(i, i) = 1$. Melakukan \textit{precompute} seluruh nilai $C(n, r)$ untuk $n \le N$ menggunakan tabel Segitiga Pascal menurunkan kompleksitas dari $O(N^3)$ (faktorial berulang) menjadi $O(N^2)$.
