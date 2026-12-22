@@ -1,0 +1,201 @@
+\section{1789A - Serval and Mocha's Array}
+\subsection{Problem Statement}
+\begin{itemize}
+\item time limit per test: 1 second
+\item memory limit per test: 256 megabytes
+\end{itemize}
+
+Mocha likes arrays, and Serval gave her an array consisting of positive integers as a gift.
+
+
+Mocha thinks that for an array of positive integers $a$, it is \emph{good} iff the greatest common divisor of all the elements in a is no more than its length. And for an array of at least $2$ positive integers, it is \emph{beautiful} iff all of its prefixes whose length is no less than $2$ are good.
+
+
+For example:
+
+
+\begin{itemize}
+\item $[3, 6]$ is not good, because $\gcd{3, 6} = 3$ is greater than its length $2$.
+\item $[1, 2, 4]$ is both good and beautiful, because all of its prefixes whose length is no less than 2, which are $[1, 2]$ and $[1, 2, 4]$, are both good.
+\item $[3, 6, 1]$ is good but not beautiful, because $[3, 6]$ is not good.
+\end{itemize}
+
+
+Now Mocha gives you the gift array $a$ of $n$ positive integers, and she wants to know whether array $a$ could become beautiful by reordering the elements in $a$. It is allowed to keep the array $a$ unchanged.
+
+
+\textbf{Input:}
+
+
+Each test case contains multiple test cases. The first line contains the number of test cases $t$ $(1 \le t \le 500)$. The description of the test cases follows.
+
+
+The first line of each test case contains a single integer $n$ $(2 \le n \le 100)$ - the length of array $a$.
+
+
+The second line of each test case contains $n$ integers $a_1, a_2, \dots, a_n$ $(1 \le a_1, a_2, \dots, a_n \le 10^6)$ - the elements of array $a$.
+
+
+\textbf{Output:}
+
+
+For each test case, print Yes if it is possible to reorder the elements in $a$ to make it beautiful, and print No if not.
+
+
+You can output Yes and No in any case (for example, strings yEs, yes, Yes, and YES will be recognized as a positive response).
+
+
+\textbf{Example:}
+
+
+\begin{verbatim}
+Input:
+6
+2
+3 6
+3
+1 2 4
+3
+3 6 1
+3
+15 35 21
+4
+35 10 35 14
+5
+1261 227821 143 4171 1941
+
+Output:
+No
+Yes
+Yes
+No
+Yes
+Yes
+\end{verbatim}
+
+\textbf{Note:}
+
+
+In the first test case, neither $[3, 6]$ nor $[6, 3]$ are beautiful, so it's impossible to obtain a beautiful array by reordering the elements in $a$.
+
+
+In the second test case, $[1, 2, 4]$ is already beautiful. Keeping the array $a$ unchanged can obtain a beautiful array.
+
+
+\subsection{Full Explanation}
+\subsubsection{The Core Problem}
+You are given an array of $n$ positive integers $(n \ge 2)$. You are allowed to rearrange the elements in any order you like.
+
+
+Two terms define a valid arrangement:
+\begin{itemize}
+\item A non-empty array is \textbf{good} if the greatest common divisor $(\gcd)$ of all its elements is less than or equal to the number of elements in that array $(\gcd \le \text{length})$.
+\item Your reordered array of length $n$ is \textbf{beautiful} if \textbf{every} prefix of length $2$ or more--that is, the first $2$ elements, the first $3$ elements, all the way up to all $n$ elements--is good.
+\end{itemize}
+Your job is simply to answer \textbf{Yes} if there exists some permutation of the array that makes it beautiful, and \textbf{No} if no such permutation exists.
+
+
+\subsubsection{The Naive Approach}
+The most direct brute-force idea is to test every possible ordering of the array:
+\begin{enumerate}
+\item Generate all $n!$ (factorial of $n$, meaning $n \times (n - 1) \times \dots \times 1$) permutations of the $n$ elements.
+\item For each permutation check every prefix of length $k$ (from $2$ to $n$) by computing the $\gcd$ of those $k$ elements and verifying whether $\gcd \le k$.
+\item If any permutation passes all prefix checks, output \textbf{Yes}; otherwise, output \textbf{No}.
+\end{enumerate}
+
+\textbf{Why this fails:}
+
+
+Even though $n \le 100$ in the constraints, $100!$ is a staggering number $(9.33 \times 10^{157})$. A computer performing billions of operations per second would not finish checking even one test case before the heat death of the universe. Even at $n = 15, 15! \approx 1.3 \times 10^{12}$ permutations already times out in standard time limits.
+
+
+\subsubsection{Key Observation}
+How would you spot the shortcut without already knowing the editorial?
+
+\begin{enumerate}
+\item \textbf{Try small prefixes first: }Look at the requirement that every prefix of length $\ge 2$ must be good. The smallest prefix you must check is the one of length $2$: the first two elements, say $x$ and $y$. For $[x, y]$ to be good, we need $\gcd(x, y) \le 2$.
+\item \textbf{Ask what happens as the prefix grows: }Suppose you have already satisfied $\gcd(x, y) \le 2$ for the first two elements. Now you append a third element $z$ to form $[x, y, z]$ of length $3$. What happens to the $\gcd$? Adding more number into a $\gcd$ can only keep it the same or shrink it--it can \textbf{never} increase it. Because $\gcd(x, y, z) \le \gcd(x, y)$ and $\gcd(x, y) \le 2$, we already have $\gcd(x, y, z) \le 2$. Meanwhile, the length grew from $2$ to $3$. Since a number $\le 2$ is automatically $\le 3$ (and $\le 4, \le 5, \dots, \le n$). every longer prefix gets an easier bar to clear than the first two elements!
+\item \textbf{Flip the condition around: }Since $\gcd(a_1, a_2, \dots, a_i) \le \gcd(a_1, a_2) \le 2 \le i$ holds for every $i \ge 2$, checking all $n - 1$ prefixes is completely redundant. A reordered array is beautiful \textbf{if and only if} its first two elements satisfy $\gcd(a_1, a_2) \le 2$. And because you can reorder the array freely, placing two elements at the front only works \textbf{if and only if} the original array contains any pair of elements at distinct indices with $\gcd(a_i, a_j) \le 2$.
+\end{enumerate}
+
+\subsubsection{Example}
+Take the fourth sample test case:
+\begin{itemize}
+\item $n = 3$
+\item $\text{Array: } [15, 35, 21]$
+\end{itemize}
+
+Let's check every unordered pair of elements to see if any pair has $\gcd \le 2$:
+\begin{enumerate}
+\item \textbf{Pair $(15, 35)$: }Both are divisible by $5$, and share no larger common factor, so $\gcd(15, 35) = 5$. Since $5 > 2$, putting these two first fails the length-$2$ prefix check $(\gcd = 5 > \text{length } 2)$
+\item \textbf{Pair $(15, 21)$: }Both are divisible by $3$ so $\gcd(15, 21) = 3$ since $3 > 2$, putting these two first also fails $(\gcd = 3 > \text{length } 2)$.
+  \item \textbf{Pair $(35, 21)$: }Both are divisible by $7$, so $\gcd(35, 21) = 7$. Since $7 > 2$, this fails as well $(\gcd = 7 > \text{length } 2)$.
+\end{enumerate}
+
+Because \textbf{no} pair of elements in $[15, 35, 21]$ has $\gcd \le 2$,, no arrangement can make the length-$2$ prefix good, Therefore. the answer is \textbf{No}.
+
+
+(Contrast this with $[3, 6, 1]: \gcd(3, 6) = 3$, which fails if placed first, \textbf{but} $\gcd(3, 1) = 1 \le 2$, so reordering to $[3, 1, 6]$ makes prefix $[3, 1]$ have $\gcd = 1 \le 2$, prefix $[3, 1, 6]$ have $\gcd = 1 \le 3$, and the answer is \textbf{Yes}.)
+
+\subsubsection{The Pattern}
+\begin{itemize}
+\item \textbf{Pattern Name: Monotonicity / Bottleneck (Prefix Dominance) Reduction} combined with \textbf{Pair Existence}.
+\item \textbf{What the complexity means intuitively:} The editorial notes a time complexity of $O(n^2 \log 10^6)$. Here $n^2$ comes from checking roughly $\frac{n(n-1)}{2}$ pairs of elements, and $\log 10^6$ (roughly $20$ steps) is the number of divisions the Euclidean algorithm takes to compute the $\gcd$ of two numbers up to $10^6$. For $n \le 100$ and $t \le 500, 500 \times 100^2 \times 20 \approx 10^8$ basic operations at most (and much fewer in practice), running well within standard time limits.
+\item \textbf{Triggers to spot this pattern in future problems:}
+  \begin{enumerate}
+  \item A conditiion must hold for all prefixes (or subarrays) of increasing size. while the allowed threshold grows with size (here $\text{threshold } = \text{ length}$, which increases with $i$).
+  \item The aggregate function is monotonic--specifically, $\gcd$ is non-increasing as you include more elements, meaning the worst (largest) $\gcd$ among prefixes starting at index $1$ occurs at the shortest prefix.
+  \item Free reordering / permutation is allowed: Whenever you can move elements to the front, ask whether satisfying the strictest initial constraint is sufficient to carry the rest of the sequence.
+  \end{enumerate}
+\end{itemize}
+
+\subsubsection{Traps}
+\begin{enumerate}
+\item \textbf{Forgetting that elements must be at distinct indices $(i \ne j)$:} \\
+  Suppose an array is $[4, 9]$ (where $n = 2)$. $\gcd(4, 4)  = 4 > 2$, and $\gcd(4, 9) = 1 \le 2$. A common mistake when writing pair loops is pairing an element with itself or misreading $n = 2$. Always ensure you compare two different positions in the array, since the reordered array uses each original element once.
+\item \textbf{Assuming the array must already be ordered nicely or misreading ``good'' vs. ``beautiful''}: \\
+  A sequence can start with a bad prefix like $[3, 6]$ and still be \textbf{Yes} if some other pair in the array has $\gcd \le 2$ and can be brought to indices $1$ and $2$. Conversely, a sequence can have $\gcd$ of the entire array equal to $1$ (which looks promising if you only check the whole array) and still be \textbf{No} if every pair has $\gcd \ge 3$ (as in $[15, 35, 21]$, where $\gcd(15, 35, 21) = 1$ across all three elements, yet every pair has $\gcd > 2$).
+\end{enumerate}
+
+\subsection{Original Editorial}
+Considering an array $a$ of $n$ $(n \le 2)$ positive integers, the following inequality holds for $2 \le i \le n$:
+\[\gcd(a_1, a_2, \dots, a_n) \le \gcd(a_1, a_2) \le 2\]
+
+Therefore, when the prefix $[a_1, a_2]$ of $a$ is good, we can show that all the prefixes of $a$ whose length is no less than $2$ are good, then $a$ is beautiful. It is obvious that $[a_1, a_2]$ is good when $a$ is beautiful. So we get the conclusion that $a$ is beautiful if and only if the prefix $[a_1, a_2]$ is good.
+
+
+We can check if there exists $a_i, a_j$ $(i / j)$ such that $\gcd(a_i, a_j) \le 2$. If so we can move $a_i, a_j$ to the front of $a$ to make it beautiful, then the answer is \verb|Yes|. If not, the answer if \verb|No|.
+
+
+Time complexity: $O(n^2 \log 10^6)$
+
+\subsection{C++ Solution}
+\begin{verbatim}
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+  ios::sync_with_stdio(false);
+  cin.tie(0), cout.tie(0);
+  int t;
+  cin >> t;
+  while (t--) {
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (auto &x : a) {
+      cin >> x;
+    }
+    for (int i = 0; i < n; ++i) {
+      for (int j = i; j < n; ++j) {
+        if (gcd(a[i], a[j]) <= 2) {
+          cout << "YES" << "\n";
+          return;
+        }
+      }
+    }
+    cout << "NO" << "\n";
+  }
+  return 0;
+}
+\end{verbatim}
