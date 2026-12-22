@@ -1,0 +1,196 @@
+\section{1805A - We Need the Zero}
+\subsection{Problem Statement}
+\begin{itemize}
+\item time limit per test: 1 second
+\item memory limit per test: 256 megabytes
+\end{itemize}
+
+There is an array $a$ consisting of non-negative integers. You can choose an integer $x$ and denote $b_i = a_i \oplus x$ for all $1 \le i \le n$, where $\oplus$ denotes the bitwise XOR operation. Is it possible to choose such a number $x$ that the value of the expression $b_1 \oplus b_2 \oplus \dots \oplus b_n$ equals $0$?
+
+
+It can be shown that if a valid number $x$ exists, then there also exists $x$ such that $(0 \le x \le 2^8)$.
+
+
+\textbf{Input:} \\
+Each test contains multiple test cases. The first line contains the number of test cases $t$ $(1 \le t \le 1000)$. The description of the test cases follows.
+
+
+The first line of the test case contains one integer $n$ $(1 \le n \le 10^3)$ - the length of the array $a$.
+
+
+The second line of the test case contains $n$ integers - array $a$ $(0 \le a_i \le 2^8)$.
+
+
+It is guaranteed that the sum of $n$ over all test cases does not exceed $10^3$.
+
+
+\textbf{Output: }\\
+For each set test case, print the integer $x$ $(0 \le x \le 2^8)$ if it exists, or $-1$ otherwise.
+
+
+\begin{verbatim}
+Input:
+5
+3
+1 2 5
+3
+1 2 3
+4
+0 1 2 3
+4
+1 2 2 3
+1
+1
+
+Output:
+6
+0
+3
+-1
+1
+\end{verbatim}
+
+\textbf{Note:} \\
+In the first test case, after applying the operation with the number $6$ the array $b$ becomes $[7, 4, 3], 7 \oplus 4 \oplus 3 = 0$.
+
+
+There are other answers in the third test case, such as the number $0$.
+
+\subsection{Full Explanation}
+\subsubsection{The Core Problem}
+You are given an array $a$ of $n$ non-negative numbers, each smaller than $2^8 = 256$ (so each fits in 8 binary bits). You get to pick \textbf{one} number $x$ (also smaller than $2^8$), XOR every element of $a$ with $x$ to form a new array $b$, and then XOR all elements of $b$ together.
+
+
+Your job is to find a valid $x$ that makes that final XOR equal to $0$, or report $-1$ if no such $x$ exists.
+
+\subsubsection{The Naive Approach}
+The most direct brute-force idea is to try every candidate $x$ from $0$ to $2^8 - 1$ ($256$ choices):
+\begin{itemize}
+\item For a fixed $x$, compute $b_i = a_i \oplus x$ for all $n$ elements.
+\item Compute $b_1 \oplus b_2 \oplus \dots \oplus b_n$.
+\item If it equals $0$, output $x$.  
+\end{itemize}
+
+\textbf{Why this is suboptimal:} \\
+In this specific problem the given bounds are small: the sum of $n$ across all test cases is at most $10^3$, so $256 \times 10^3 \approx 2.56 \times 10^5$ operations, which actually passes, However it still does redundant work because it recomputes the entire array XOR from scratch for each $x$, and if a follow-up problem raised $n$ to $10^6$ or allowed $x$ up to $2^{30}$, brute force would time out immediately.
+
+\subsubsection{Key Observation}
+How would you discover the shortcut without already knowing the editorial?
+\begin{enumerate}
+\item \textbf{Try a tiny example with $x$ kept as a symbol}. Don't plug in numbers for $x$ yet--write out the target expression:
+  \[(a_1 \oplus x) \oplus (a_2 \oplus x) \oplus \dots \oplus (a_n \oplus x) = 0\]
+
+\item \textbf{Exploit the symmetries of XOR}. XOR is commutative (order doesn't matter) and associative (grouping doesn't matter). That lets you rearrange the left side into two buckets:
+  \[(a_1 \oplus a_2 \oplus \dots \oplus a_n) \oplus (\underbrace{x \oplus x \oplus \dots \oplus x}_{n \text{ times}}) = 0\]
+
+\item \textbf{Cancel pairs.} Every pair $x \oplus x$ collapses to $0$, and $0$ is the identity element for XOR $(y \oplus 0 = y)$. So the second bucket only depends on the \textbf{parity} (evenness or oddness) of $n$:
+  \begin{itemize}
+  \item If $n$ is \textbf{even}, all $n$ copies of $x$ cancel out completely, leaving just $S = a_1 \oplus a_2 \oplus \dots \oplus a_n$.
+  \item If $n$ is \textbf{odd}, $n - 1$ copies cancel out, leaving one $x$, so the expression is $S \oplus x$.
+  \end{itemize}
+\end{enumerate}
+
+That single rearrangement turns a search problem over $x$ into a direct equation:
+\begin{itemize}
+\item \textbf{Even $n$: }$x$ cannot change the total XOR at all. You succeed if and only if $S = 0$, and if so, any $x$ in $[0, 255]$ works.
+\item \textbf{Odd $n$: }You need $S \oplus x = 0$. XORing both sides with $S$ gives $x = S$.
+\end{itemize}
+
+\subsubsection{Example}
+Let $S$ denote $a_1 \oplus a_2 \oplus \dots \oplus a_n$.
+\begin{itemize}
+\item \textbf{Case A (Odd $n$): }$a = [1, 2, 5] (n = 3)$.
+  \begin{enumerate}
+  \item Compute $S = 1 \oplus 2 \oplus 5$:
+    \begin{itemize}
+    \item $1 \oplus 2 = 3$
+    \item $3 \oplus 5 = 6$
+    \end{itemize}
+  \item Since $n = 3$ is odd, the total XOR after applying $x$ is $S \oplus x = 6 \oplus x$.
+  \item Setting $6 \oplus x = 0$ forces $x = 6$.
+  \item Check: $b = [1 \oplus 6, 2 \oplus 6, 5 \oplus 6] = [7, 4, 5]$, and $7 \oplus 4 \oplus 5 = 0$.
+  \end{enumerate}
+\item \textbf{Case B (Even $n$, solvable): }$a = [0, 1, 2, 3] (n = 4)$
+  \begin{enumerate}
+  \item Compute $S = 0 \oplus 1 \oplus 2 \oplus 3 = 0$.
+  \item Since $n = 4$ is even, all four copies of $x$ cancel out, leaving $S = 0$.
+  \item $0 = 0$ holds, so any $x$ in $[0, 255]$ (for instance $0$ or $3$) is valid.
+  \end{enumerate}
+\item \textbf{Case C (Even $n$, impossible): }$a = [1, 2, 2, 3] (n = 4)$
+  \begin{enumerate}
+  \item Compute $S = 1 \oplus 2 \oplus 2 \oplus 3$:
+    \begin{itemize}
+    \item $1 \oplus 2 = 3$
+    \item $3 \oplus 2 = 1$
+    \item $1 \oplus 3 = 2$
+    \end{itemize}
+  \item Since $n = 4$ is even, the final XOR is locked at $S = 2$. regardless of $x$.
+  \item Because $2 \ne 0$. no valid $x$ exists; output \verb|-1|.
+  \end{enumerate}
+\end{itemize}
+
+\subsubsection{The Pattern}
+\begin{itemize}
+\item \textbf{Pattern name: Algebraic Cancellation / Parity invariant of XOR} (factoring a global operation out of a reduction).
+\item \textbf{Exact Triggers in future problems:}
+  \begin{itemize}
+  \item A problem applies the $same$ bitwise/group operation ($\oplus$, $+ \text{ mod } m$, rotation) to every element before taking a global aggregate $(\oplus, \text{sum } \text{mod } m)$.
+  \item You see an ``exists $x$ such that$\dots$'' condition on an associative, commutative operation with inverses.
+  \item The problem statement gives a suspiciously small value range $(0 \le x < 2^8)$ that tempts you toward brute force, even though algebraic simplification removes the need to search.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Traps}
+\begin{itemize}
+\item \textbf{Assuming $x = S$ is always within $[0, 2^8]$ on odd $n$:} Here it is safe because every $a_i < 2^8$, meaning no bit at position $8$ or higher is ever set in $S$. In a variation where $a_i$ has a different bound or where $x$ is restricted to a subset, you would still need to verify range validity.
+\item \textbf{Mixing up the even-$n$ impossibility check with the odd-$n$ case:} For even $n$, you must check $S = 0$ (and output \verb|-1| if $S \ne 0$). For odd $n$, $S \ne 0$ is \textbf{not} $-1$--it is the exact answer $x = S$.
+\end{itemize}
+
+\subsection{Original Editorial}
+\textbf{Hint 1}
+
+
+Recall the basic properties of the $\oplus$ operation: $A \oplus 0 = A$, $A \oplus A = 0$, $A \oplus B = B \oplus A$.
+
+
+\textbf{Hint 2}
+
+
+Consider the cases of even and odd array lengths.
+
+
+Note that $(a_i \oplus x) \oplus (a_2 \oplus x) \oplus \dots$ equals $a_i \oplus a_2 \oplus \dots \oplus a_n$ if $n$ is even, or $a_1 \oplus a_2 \oplus \dots \oplus a_n \oplus x$ if $n$ is odd, Then, if the length of the array is odd, you must print the $\oplus$ of the whole array. And if the length is even, we can't change the value of the expression with our operation. It turns out that if $\oplus$ of the whole array is $0$, we can output any number, but otherwise there is no answer.
+
+
+\subsection{C++ Solution}
+\begin{verbatim}
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+  ios::sync_with_stdio(false);
+  cin.tie(0), cout.tie(0);
+  int t;
+  cin >> t;
+  while (t--) {
+    int n;
+    cin >> n;
+
+    int total_xor = 0;
+    for (int i = 0; i < n; ++i) {
+      int a;
+      cin >> a;
+      total_xor ^= a;
+    }
+
+    if (total_xor == 0) {
+      cout << 0 << "\n";
+    } else if (n % 2 == 1) {
+      cout << total_xor << "\n"; 
+    } else {
+      cout << -1 << "\n";
+    }
+  }
+  return 0;
+}
+\end{verbatim}

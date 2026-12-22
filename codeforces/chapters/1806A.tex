@@ -1,0 +1,193 @@
+\section{1806A - Walking Master}
+\subsection{Problem Statement}
+\begin{itemize}
+  \item time limit per test: 1 second
+  \item memory limit per test: 1024 megabytes
+\end{itemize}
+
+YunQian is standing on an infinite plane with the Cartesian coordinate system on it. In one move, she can move to the diagonally adjacent point on the top right or the adjacent point on the left.
+
+
+That is, if she is standing on point $(x, y)$, she can either move to point $(x + 1, y + 1)$ or point $(x - 1, y)$.
+
+
+YunQian initially stands at point $(a, b)$ and wants to move to point $(c, d)$. Find the minimum number of moves she needs to make or declare that it is impossible.
+
+
+\noindent \textbf{Input: } \\
+The first line contains a single integer $t$ $(1 \le t \le 10^4)$ - the number of test cases. The description of test cases follows.
+
+
+The first line and only line of each test case contain four integers $a, b, c, d$ $(-10^8 \le a, b, c, d \le 10^8)$.
+
+
+\noindent \textbf{Output: } \\ 
+For each test case, if it is possible to move from point $(a, b)$ to point $(c, d)$, output the minimum number of moves. Otherwise, output $-1$.
+
+
+\noindent \textbf{Example: } \\ 
+\begin{verbatim}
+Input:
+6
+-1 0 -1 2
+0 0 4 5
+-2 -1 1 1
+-3 2 -3 2
+2 -1 -1 -1
+1 1 0 2
+
+Output:
+4
+6
+-1
+0
+3
+3
+\end{verbatim}
+
+\noindent \textbf{Note: } \\
+In the first test case, one possible way using 4 moves is $(-1, 0) \to (0, 1) \to (-1, 1) \to (0, 2) \to (-1, 2)$. It can be proven that it is impossible to move from point $(-1, 0)$ to point $(-1, 2)$ in less than 4 moves.
+
+\subsection{Full Explanation}
+\subsubsection{The Core Problem}
+You start at point $(a, b)$ on and infinite 2D grid and want to reach point $(c, d)$ using the fewest possible steps. You only have two legal moves:
+\begin{itemize}
+\item \textbf{Up-Right$(U)$:} Add $(+1, +1)$ to your position.
+\item \textbf{Left$(L)$:} Add $(-1, 0)$ to your position.
+\end{itemize}
+
+if $(c, d)$ is unreachable, output \verb|-1|. Otherwise, output the minimum total number of moves.
+
+\subsubsection{The Naive Approach}
+The first brute-force idea is to treat the grid as a graph where every coordinate $(x, y)$ is a node with two outgoing edges: to $(x + 1, y + 1)$ and to $(x - 1, y)$. You could run a \textbf{Breadth-First Search (BFS)} starting from $(a, b)$ until you hit $(c, d)$.
+
+
+It fails because the coordinates range from $-10^8$ to $10^8$. That means the difference between $b$ and $d$ can be up to $2 \times 10^8$. Even if you knew the shortest path was a straight shot, exploring the 2D state space takes time and memory proportional to the number of reachable coordinates--which is the realm of $10^{16}$ states in the worst case. With $t \le 10^4$ test cases BFS instantly hits \textbf{Time Limit Exceeded} and \textbf{Memory Limit Exceeded (MLE)}.
+
+
+Because the grid is huge, we cannot simulate the moves one by one. We need an $O(1)$ mathematical formula per test case.
+
+\subsubsection{Key Observation}
+How would you actually discover the editorial's observation during a contest. without guessing it out of thin air? \textbf{Write down the system of equations for the move counts.}
+
+
+Notice that the \textbf{order does not matter} for your final position, Whether you do $U, L, U$ or $U, U, L$, vector addition is commutative--you end up in the exact same spot. So the entire problem boils down to choosing two non-negative integers:
+\begin{itemize}
+\item $u$ = number of \textbf{Up-Right} moves $(+1, +1)$
+\item $l$ = number of \textbf{Left} moves $(-1, 0)$
+\end{itemize}
+
+To land on $(c, d)$ these two counts must satisfy two equations:
+\begin{enumerate}
+\item For the $y$-coordinate:
+  \[b + u = d\]
+\item For the $x$-coordinate:
+  \[a + u - l = c\]
+\end{enumerate}
+
+Now \textbf{fix one variable} by solving the simplest equation first:
+\begin{itemize}
+\item Look at the $y$-equation: \textbf{Left} moves never change $y$, Only \textbf{Up-Right} moves change $y$. and each one increases $y$ by exactly $1$. Therefore, $u$ is completely locked in:
+  \[u = d - b\]
+
+  
+  Because you cannot make a negative number of moves, we immediately know we need $u \ge 0$, which means $d \ge b$. If $d < b$, you can never move down, so the answer is $-1$.
+
+\item Now plug $u = d - b$ into the $x$-equation to solve for l:
+  \[a + (d - b) - l = c \rightarrow l = (a + d - b) - c\]
+
+
+  Again you cannot make a negative number of moves, so we need $l \ge 0$:
+  \[(a + d - b) - c \ge 0 \leftrightarrow a - b \ge c - d\]
+\end{itemize}
+
+\textbf{That is where ($a - b$ is non-decreasing) comes from}
+\begin{itemize}
+\item Doing an \textbf{Up-Right} move adds $1$ to $x$ and $1$ to $y$, so $(x - y)$ changes by $(+1) - (+1) = 0$.
+\item Doing a \textbf{Left} move subtracts $1$ from $x$ and adds $0$ to $y$, so $(x - y)$ changes by $(-1) - 0 = -1$.
+\end{itemize}
+
+Geometrically, $x - y$ identifies which $45^\circ$ diagonal you are on. Moving Up-Right keeps you on the same diagonal; moving Left shifts you one diagonal to the left. You can never shift to a diagonal on the right, so $a - b \ge c - d$ must hold.
+
+
+And notice the consequence for ``minimum moves'': because $u$ and $l$ have \textbf{only one unique solution}. there is no choice to optimize! Every valid path uses the exact same number of $U$ moves and $L$ moves, so the total count is simply:
+\[\text{Total moves} = u + l = (d - b) + ((a + d - b) - c)\]
+
+
+Intuitively, this formula says: \textbf{First walk diagonally up-right until you match the target height} $d$ (costing $d - b$ moves and putting you at $x = a + d - b$). \textbf{Then walk straight left until you match the target $x$-coordinate} $c$ (costing $(a + d - b) - c$ moves).
+
+\subsubsection{Example}
+Let's trace the first sample test case: $(a, b) = (-1, 0)$ to $(c, d) = (-1, 2)$.
+\begin{enumerate}
+\item Match the height ($y$-coordinate):
+  \begin{itemize}
+  \item Start at $y = 0$, target is $d = 2$.
+  \item Check if $d \ge b$: $2 \ge 0$ holds.
+  \item Number of Up-Right moves forced: $u = d - b = 2 - 0 = 2$.
+  \item After $2$ Up-Right moves: $(-1, 0) \to (0, 1) \to (1, 2)$.
+  \end{itemize}
+\item Match the horizontal position ($x$-coordinate):
+  \begin{itemize}
+  \item Current position is $(1, 2)$, target is $(-1, 2)$.
+  \item Number of Left moves forced: $l = 1 - (-1) = 2$.
+  \item Check if $l \ge 0$: $2 \ge 0$ holds (equivalently, $a - b = -1 \ge c - d = -3$).
+  \item After $2$ Left moves: $(1, 2) \to (0, 2) \to (-1, 2)$.
+  \end{itemize}
+\item Total moves:
+  \[u + l = 2 + 2 = 4\]
+(Notice the sample note took $U, L, U, L$ instead of $U, U, U, L, L$--both take $4$ moves because the counts of $U$ and $L$ are uniquely determined.)
+\end{enumerate}
+
+\subsubsection{The Pattern}
+This problem combines two classic competitive programming patterns:
+\begin{itemize}
+\item \textbf{System of Linear Equations (Order Independence / Decoupling Moves)}
+\item \textbf{Monovariants} (quantities that only ever move in one direction--non-increasing or non-decreasing)
+\end{itemize}
+
+Triggers for future problems:
+\begin{itemize}
+\item Huge coordinate ranges (like $10^8$ or $10^9$) paired with a small set of fixed-vector moves.
+\item Move types where \textbf{order does not change the final state} (addition of vectors, toggling flags, applying commutative operations).
+\item One move changes a variable while the other leaves it untouched--that immediately lets you solve for that variable first and eliminate it from the rest of the problem.
+\end{itemize}
+
+\subsubsection{Traps}
+\begin{enumerate}
+\item \textbf{Integer overflow (if you multiply or use small types):} Here $-10^8 \le a, b, c, d \le 10^8$. The maximum value of $(d - b) + ((a + d - b) - c) = 2d - 2b + a - c$ is $6 \times 10^8$, which fits inside a standard 32-bit signed integer (\verb|int|, $\text{max} \approx 2.1 \times 10^9$). Still, forgetting how intermediate sums behave in tighter constraints is a classic trap--using \verb|long long| prevents accidental overflow when limits are near $10^9$.
+\item \textbf{Checking only one condition (or checking $a \ge c$ instead of $a - b \ge c - d$):} A very common mistake is rejecting cases like $(0, 0) \to (4, 5)$ because $c > a$. You can end up strictly to the right of your starting $x$, as long as the upward movement gave you at leaast that much extra $x$ first $(0 + 5 = 5 \ge 4)$. Always check the shifted position $a + (d - b) \ge c$ not $a > c$.
+\end{enumerate}
+
+\subsection{Original Editorial}  
+Hint 1: the value of $b$ is always non-decreasing, and the value of $a - b$ is always non-increasing.
+
+
+It is possible to move from $(a, b)$ to $(c, d)$ if and only if $d \ge b$ and $a - b \ge c - d$ since the value of $b$ is always non-decreasing and the value of $a - b$ is always non-increasing.
+
+
+If it is possible, the answer is $(d - b) + ((a + d - b) - c)$. One possible way is $(a, b) \to (a + d - b, d) \to (c, d)$.
+
+
+Another way to understand this: $(a, b) \to (a + d - b, d) \to (c, d)$ is always a valid path if it is possible to move from $(a, b)$ to $(c, d)$. So first let $a \gets a + (d - b)$ and $b \gets d$, then the answer only depends on $a$ and $c$.
+
+\subsection{C++ Solution}
+\begin{verbatim}
+#include<bits/stdc++.h>
+using namespace std;
+
+int main() {
+  ios::sync_with_stdio(false);
+  cin.tie(0), cout.tie(0);
+  int t;
+  cin >> t;
+  while (t--) {
+    int a, b, c, d;
+    cin >> a >> b >> c >> d;
+    if (b <= d && c <= a + d - b) {
+      cout << (d - b) + (a + d - b - c) << "\n";
+    } else {
+      cout << "-1\n";
+    }
+  }
+}
+\end{verbatim}
