@@ -1,69 +1,113 @@
-\section{Matematika Diskret Dasar}
-\subsection{Pendahuluan}
-Matematika diskret mempelajari sifat bilangan bulat, logika, kombinatorika, dan graf sebagai fondasi ilmu komputer serta pemrograman kompetitif. Pada Bab 2 buku \textit{Pemrograman Kompetitif Dasar}, topik utamanya mencakup aritmetika modular, bilangan prima, FPB dan KPK, \textit{Pigeonhole Principle} (PHP), serta kombinatorika.
+\section{Operasi Logika dan Bitwise}
+Logic and bitwise questions test whether you read expressions structurally rather than guessing from symbols. In OSN-K, they appear both as standalone formal-logic items and as C++ tracing traps.
 
-\subsection{Aritmetika Modular}
-Operator modulo (\texttt{mod} atau \texttt{\%}) menghasilkan sisa hasil bagi $a$ oleh $m$. Sifat dasar yang sering dipakai untuk mencegah \textit{integer overflow} pada perkalian atau perpangkatan besar:
+\subsection{Propositional Connectives and Truth Values}
 \begin{itemize}
-    \item $(a + b) \bmod m = ((a \bmod m) + (b \bmod m)) \bmod m$
-    \item $(a - b) \bmod m = ((a \bmod m) - (b \bmod m)) \bmod m$
-    \item $(a \times b) \bmod m = ((a \bmod m) \times (b \bmod m)) \bmod m$
-    \item $a^b \bmod m$ dihitung bertahap dengan reduksi modulo agar nilai tidak meluap
-    \item $(-a) \bmod m = (-(a \bmod m) + m) \bmod m$
-\end{itemize}
-\textbf{Catatan pembagian:} Operasi pembagian tidak langsung distributif terhadap modulo, yakni $\frac{a}{b} \bmod m \neq \frac{a \bmod m}{b \bmod m} \bmod m$. Dalam aritmetika modular, pembagian direpresentasikan sebagai $(a \times b^{-1}) \bmod m$ menggunakan \textit{modular multiplicative inverse}.
-
-\subsection{Bilangan Prima}
-Bilangan prima adalah bilangan bulat positif yang memiliki tepat dua faktor (1 dan dirinya sendiri), sedangkan bilangan komposit memiliki lebih dari dua faktor.
-
-\subsubsection{Uji Keprimaan (\textit{Primality Testing})}
-\begin{itemize}
-    \item \textbf{Naif ($O(N)$):} Memeriksa pembagi dari $2$ hingga $N-1$.
-    \item \textbf{Akar kuadrat ($O(\sqrt{N})$):} Jika $N = a \times b$ dengan $a \le b$, maka $a \le \sqrt{N}$; cukup menguji hingga $i \times i \le N$.
+  \item \textbf{Conjunction ($A \land B$):} True only when both $A$ and $B$ are true. Acts as a filter that keeps intersection.
+  \item \textbf{Disjunction ($A \lor B$):} True when at least one of $A$ or $B$ is true. Acts as a union filter.
+  \item \textbf{Exclusive OR ($A \oplus B$):} True iff $A$ and $B$ differ. Key identities: $x \oplus x = 0$, $x \oplus 0 = x$, and $a \oplus b = c \iff a \oplus c = b$.
+  \item \textbf{Implication ($A \to B$):} Equivalent to $\neg A \lor B$. The \emph{only} falsifying assignment is $A = \text{true}$ and $B = \text{false}$. If $A$ is false, the promise is vacuously satisfied.
+  \item \textbf{Bi-implication ($A \leftrightarrow B$):} True iff $A$ and $B$ have the same truth value.
+  \item \textbf{Inference rules:} \emph{Modus ponens} derives $B$ from $A \to B$ and $A$. \emph{Modus tollens} derives $\neg A$ from $A \to B$ and $\neg B$. Note the fallacy: knowing $B$ does \emph{not} force $A$.
 \end{itemize}
 
-\subsubsection{Pembangkitan Bilangan Prima (\textit{Prime Generation})}
+\subsection{Bitwise Operations as Parallel Lanes}
+Treat an unsigned integer as a row of independent 1-bit switches with no carry across columns:
 \begin{itemize}
-    \item \textbf{Iterasi + uji prima:} Menguji tiap bilangan $2 \dots N$ dengan kompleksitas $O(N\sqrt{N})$.
-    \item \textbf{\textit{Sieve of Eratosthenes}:} Mengeliminasi kelipatan bilangan prima mulai dari $j = i \times i$ karena kelipatan $2i, \dots, (i-1)i$ sudah tereliminasi sebelumnya. Memori $O(N)$ dan waktu $O(N \log(\log N))$.
+  \item \textbf{Masking (\texttt{\&}):} Keeps bits where both operands are $1$; clears everything else.
+  \item \textbf{Setting/merging (\texttt{|}):} Turns on any bit that is $1$ in either operand.
+  \item \textbf{Toggling/diffing (\texttt{\^{}}):} Flips bits where the second operand is $1$.
+  \item \textbf{Shifts (\texttt{<<}, \texttt{>>}):} For non-negative integers, \texttt{(1 << k)} $= 2^k$, and shifting left/right by $k$ corresponds to multiplying/floor-dividing by $2^k$ (provided you do not shift past bit width or invoke signed overflow).
 \end{itemize}
 
-\subsection{FPB dan KPK}
-Melalui faktorisasi prima, FPB mengambil pangkat terkecil tiap faktor prima persekutuan dan KPK mengambil pangkat terbesar. Hubungan keduanya:
+\subsection{Precedence and Tracing Habits}
+In C++, relational/equality operators and bitwise operators have lower precedence than arithmetic, and \texttt{\&}, \texttt{\^{}}, \texttt{|} sit in surprising relative orders compared to \texttt{\&\&} and \texttt{||}. Always parenthesize compound expressions during exam tracing, and convert small decimals to binary before evaluating mixed masks.
+
+\section{Aritmetika, Teori Bilangan, dan Himpunan}
+Number theory on OSN-K rewards invariant checking over blind formula recall.
+
+\subsection{Modular Arithmetic and Clock Invariants}
+Modulo $m$ partitions integers into remainder classes $\{0, 1, \dots, m-1\}$.
+\begin{itemize}
+  \item \textbf{Compatible operations:} Addition, subtraction, and multiplication commute with taking $\bmod m$:
+  \[
+    (a + b) \bmod m, \quad (a - b) \bmod m, \quad (a \cdot b) \bmod m
+  \]
+  Reduce intermediate products when needed to prevent overflow.
+  \item \textbf{Division warning:} You cannot blindly divide both sides of a congruence unless the divisor is coprime to $m$ and you multiply by its modular inverse.
+\end{itemize}
+
+\subsection{Exponent Cycles and \texttt{MODEXP\_CYCLE}}
+Because there are only $m$ possible remainders, the sequence $a^1 \bmod m, a^2 \bmod m, a^3 \bmod m, \dots$ must eventually repeat.
+\begin{itemize}
+  \item When $\gcd(a, m) = 1$, Euler/Fermat theorems give clean period divisors, so large exponents reduce cleanly.
+  \item When $\gcd(a, m) \neq 1$, early powers can lose factors or enter a shorter/shifted cycle (the transient prefix). Always write out the first 4--6 values mod $m$ to confirm the exact start index and period before applying parity or remainder shortcuts.
+\end{itemize}
+
+\subsection{Parity, Divisibility, Primes, and Set Bounds}
+\begin{itemize}
+  \item \textbf{Parity \& divisibility:} Even/odd is just $\bmod 2$. Check divisibility by composite numbers via coprime prime factors (e.g., $6 = 2 \cdot 3$).
+  \item \textbf{Sets:} Union is $\cup$, intersection is $\cap$, difference is $\setminus$. For any finite collection of sets,
+  \[
+    \max_i |S_i| \le \left|\bigcup_i S_i\right| \le \sum_i |S_i|.
+  \]
+\end{itemize}
+
+\section{Aturan Berhitung dan Kombinatorika}
+Counting errors usually come from mixing up mutually exclusive cases with sequential choices, or forgetting to reconcile overlaps.
+
+\subsection{Foundational Counting Rules}
+\begin{itemize}
+  \item \textbf{Sum rule (disjoint cases):} If cases $E_1, \dots, E_k$ cannot happen simultaneously, total ways $= |E_1| + \dots + |E_k|$.
+  \item \textbf{Product rule (independent stages):} If a construction chooses stage $1$ in $n_1$ ways, stage $2$ in $n_2$ ways, etc., total ways $= n_1 n_2 \cdots$.
+  \item \textbf{Permutations vs. combinations:} Order matters in permutations ($P(n,r) = \frac{n!}{(n-r)!}$); order does not matter in combinations ($\binom{n}{r} = \frac{n!}{r!(n-r)!}$).
+  \item \textbf{Pascal's triangle \& binomials:} $\binom{n}{r} = \binom{n-1}{r-1} + \binom{n-1}{r}$ and $(x+y)^n = \sum_{r=0}^n \binom{n}{r} x^{n-r} y^r$.
+\end{itemize}
+
+\subsection{Inclusion-Exclusion (\texttt{PIE\_OVERCOUNT})}
+To count the union of three sets without double-counting or erasing shared elements to zero:
 \[
-\text{KPK}(a, b) = \frac{a \times b}{\text{FPB}(a, b)}
+  |A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |A \cap B \cap C|.
 \]
-Untuk menghitung $\text{FPB}(a, b)$ secara efisien digunakan \textbf{Algoritma Euclid} dengan kompleksitas $O(\log(\min(a, b)))$: jika $b = 0$ kembalikan $a$, jika tidak panggil rekursif $\text{Euclid}(b, a \bmod b)$.
-
-\subsection{\textit{Pigeonhole Principle} (PHP)}
-Jika terdapat $N$ objek (burung) dan $M$ wadah (sangkar) dengan $N > M$, maka paling sedikit satu wadah berisi minimal $\lceil N/M \rceil$ objek.
-
-Pada contoh \textbf{Subhimpunan Terbagi} (array $A$ berukuran $N$), prefix sum $\text{sum}(k) = \sum_{i=1}^{k} A[i]$ memiliki $N+1$ indeks ($0 \dots N$) tetapi hanya $N$ kemungkinan nilai sisa $\text{sum}(x) \bmod N$. Berdasarkan PHP, pasti ada dua indeks $a < b$ dengan sisa sama sehingga jumlah subbarisan $A[a+1 \dots b]$ habis dibagi $N$.
-
-\subsection{Kombinatorika}
 \begin{itemize}
-    \item \textbf{Aturan perkalian:} Proses dengan $N$ subproses independen masing-masing $a_i$ cara menghasilkan $\prod_{i=1}^{N} a_i$ cara.
-    \item \textbf{Aturan penjumlahan:} Himpunan proses saling lepas $H_1, \dots, H_N$ menghasilkan $\sum_{i=1}^{N} |H_i|$ cara (bila beririsan, gunakan prinsip inklusi-eksklusi).
-    \item \textbf{Aturan pembagian (redundansi):} Membagi total susunan dengan banyaknya susunan yang dianggap ekuivalen.
+  \item \textbf{Why the signs alternate:} An element in all $3$ sets gets $+3$ from singles, $-3$ from the $\binom{3}{2}=3$ pairs (dropping it to $0$), and needs $+1$ from the triple term to end at $1$.
+  \item \textbf{Consistency checks:} $|A \cap B \cap C| \le |A \cap B| \le \min(|A|, |B|)$. If a problem asks for ``in $A$ or $B$, but not $C$,'' compute $|A \cup B|$ first and subtract $|(A \cup B) \cap C|$ rather than twisting the PIE signs.
+  \item \textbf{Pigeonhole lower bound:} Inside a universe of size $U$, the minimum overlap of $A$ and $B$ is $\max(0, |A| + |B| - |U|)$.
 \end{itemize}
 
-\begin{center}
-\begin{tabular}{ll}
-\toprule
-\textbf{Konsep} & \textbf{Rumus} \\
-\midrule
-Permutasi $r$ dari $n$ & $P(n, r) = \dfrac{n!}{(n - r)!}$ \\
-Permutasi elemen berulang & $P_{r_1,\dots,r_k}^{n} = \dfrac{n!}{r_1!\, r_2!\, \cdots\, r_k!}$ \\
-Permutasi melingkar & $P_{(\text{melingkar})}^{n} = (n - 1)!$ \\
-Kombinasi $r$ dari $n$ & $C(n, r) = \dfrac{n!}{(n - r)!\, r!}$ \\
-Kombinasi dengan perulangan & $C_{r-1}^{n+r-1} = \dfrac{(n + r - 1)!}{n!\, (r - 1)!}$ \\
-\bottomrule
-\end{tabular}
-\end{center}
+\subsection{Sequences and Probability Basics}
+Arithmetic progressions add a constant difference; geometric progressions multiply by a common ratio; Fibonacci satisfies $F_n = F_{n-1} + F_{n-2}$ with stated base cases. For equally likely finite sample spaces, $P(E) = |E| / |\Omega|$.
 
-\subsection{Segitiga Pascal}
-Koefisien binomial memenuhi identitas rekursif:
-\[
-C(n, r) = C(n-1, r-1) + C(n-1, r)
-\]
-dengan nilai batas $C(i, 0) = 1$ dan $C(i, i) = 1$. Melakukan \textit{precompute} seluruh nilai $C(n, r)$ untuk $n \le N$ menggunakan tabel Segitiga Pascal menurunkan kompleksitas dari $O(N^3)$ (faktorial berulang) menjadi $O(N^2)$.
+\section{Dasar-Dasar Pemrograman}
+OSN-K programming-fundamentals items focus on contracts: types, I/O semantics, control flow, parameter passing, and boundary behavior.
+
+\begin{itemize}
+  \item \textbf{Types \& overflow:} Know value ranges and signed vs. unsigned wraparound. Promote to 64-bit (\texttt{long long}) before multiplying values that could exceed 32-bit limits.
+  \item \textbf{Control flow \& functions:} Verify loop exit conditions, short-circuiting in \texttt{\&\&}/\texttt{||}, and value vs. reference parameters (\texttt{T} vs. \texttt{T\&}).
+  \item \textbf{Safe idioms:} Compute midpoints as \texttt{lo + (hi - lo) / 2} to avoid overflow.
+\end{itemize}
+
+\section{Rekursi dan Memoization}
+Recursion solves a problem by reducing to strictly smaller subproblems of the same shape until a base case terminates.
+
+\subsection{Termination and Base-Case Guards}
+\begin{itemize}
+  \item Every recursive branch must decrease a well-founded measure (such as non-negative integer size).
+  \item \textbf{Parity/step trap:} If your step subtracts $2$ (e.g., \texttt{n - 2}), a base case of \texttt{n == 0} misses odd inputs ($3 \to 1 \to -1 \to \dots$). Guard inequalities such as \texttt{n <= 0} (and handle negative inputs explicitly if allowed).
+\end{itemize}
+
+\subsection{Memoization Keys and \texttt{REC\_MEMO\_SKIP}}
+Memoization caches the return value of a pure recursive call so repeated states are answered in $O(1)$.
+\begin{itemize}
+  \item \textbf{Complete state key:} The cache key must include \emph{every} variable that affects the output. If a function depends on $(x, \text{mult})$ and you cache only by $x$, changing $\text{mult}$ returns a stale answer.
+  \item \textbf{Scope discipline:} Keep recursion memoization distinct from bottom-up DP tables until you actually need iterative state ordering or memory compression.
+\end{itemize}
+
+\begin{lstlisting}[language=C++]
+// Example: guard inequalities and key all affecting state
+long long step_odd(int n) {
+    if (n <= 0) return 0;          // safe for odd and even n <= 5
+    return n + step_odd(n - 2);
+}
+\end{lstlisting}
+
