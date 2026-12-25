@@ -1,0 +1,182 @@
+\section{1904A - Forked!}
+\begin{itemize}
+\item time limit per test: 2 seconds
+\item memory limit per test: 256 megabytes
+\end{itemize}
+\subsection{Problem Statement}
+
+Lunchbox is done with playing chess! His queen and king just got forked again!
+
+
+In chess, a fork is when a knight attacks two pieces of higher value, commonly the king and the queen. Lunchbox knows that knights can be tricy, and in the version of chess that he is playing, knights are even trickier: instead of moving $1$ tile in one direction and $2$ tiles in the other, knights in Lunchbox's modified game move $a$ tiles in one direction and $b$ tiles in the other.
+
+
+Lunchbox is playing chess on an infinite chessboard which contains all cells $(x, y)$ where $x$ and $y$ are (possibly negative) integers. Lunchbox's king and queen are placed on cells $(x_K, y_K)$ and $(x_Q, y_Q)$ respectively. Find the number of positions such that if a knight was placed on that cell, it would attack both the king and queen.
+
+
+\textbf{Input:}\\
+Each test contains multiple test cases. The first line contains an integer $t(1 \le t \le 1000)$ - the number of test cases. The description of the test cases follow.
+
+
+The first line of each test case contains two integers $a$ and $b$ $(1 \le a, b \le 10^8)$ - describing the possible moves of the knight.
+
+
+The second line of each test case contains two integers $x_K$ and $y_K$ $(0 \le x_K, y_K \le 10^8)$ - the position of Lunchbox's king.
+
+
+The third line in a test case contains $x_Q$ and $y_Q$ $(0 \le x_Q, y_Q \le 10^8)$ - the position of Luncbox's queen.
+
+
+It is guaranteed that Lunchbox's queen and king will occupy different cells. That is $(x_K, y_K) / (x_Q, y_Q)$.
+
+\textbf{Output:} \\
+For each test case, output the number of positions on an infinite chessboard such that a knight can attack both the king and the queen.
+
+
+\textbf{Example:} \\
+\begin{verbatim}
+Input:
+4
+2 1
+0 0
+3 3
+1 1
+3 1
+1 3
+4 4
+0 0
+8 0
+4 2
+1 4
+3 4
+
+Output:
+2
+1
+2
+0
+\end{verbatim}
+
+
+\textbf{Note:}\\
+In the first test case, the knight can move $2$ squares in one direction and $1$ square in the other (it is essentially the same as the knight in standard chess). A knight placed on $(2, 1)$ or $(1, 2)$ would attack both the king and queen.
+
+
+In the second test case, a knight placed on $(2, 2)$ would attack both the king and queen.
+
+
+In the third test case, a knight placed on $(4, 4)$ or $(4, -4)$ would attack both the king and queen.
+
+
+In the fourth test case, there are no positions where the knight can attack both the king and queen.
+
+\subsection{Full Explanation}
+\subsubsection{The Core Problem}
+You are given two points on an infinite 2D integer grid: the king at $(x_K, y_K)$ and the queen at $(x_Q, y_Q)$. A generalized knight can jump from $(x, y)$ to $(x', y')$ if the absolute difference in $x$ and $y$ are either $(a, b)$ or $(b, a)$.
+
+Count how many grid cells $(x, y)$ can reach \textbf{both} $(x_K, y_K)$ and $(x_Q, y_Q)$ in one jump.
+
+\subsubsection{The Naive Approach}
+The most direct brute-force idea is to test candidate knight positions $(x, y)$ around the board--for example, scanning a bounding box covering all cells within the distance $\max(a, b)$ of both pieces--and check for each cell whether it can jump to both the king and the queen.
+
+
+Why this fails:
+\begin{itemize}
+\item \textbf{Time limit (and memory if storing a grid):} Coordinates can be up to $10^8$, and the board is infinite. A 2D grid is impossible to allocate, and even iterating over a bounding box of side length $\approx 2 \times 10^8$ takes $O(a^2 + b^2)$ operations per test case. With up to $t = 1000$ test cases, that is far too slow.
+\item \textbf{Subtle correctness risk if bounding poorly:} Ad-hoc bounding boxes can accidentally clip valid cells or waste time checking dead space.
+\end{itemize}
+
+
+\subsubsection{Key Observation}
+This points to a \textbf{degree-bound / inverse-set} observation: the set of knight cells that can attack a single piece is tiny--at most $8$ cells (or $4$ when $a = b$).
+
+
+How a contestant naturally discovers this:
+\begin{enumerate}
+\item \textbf{Flip the direction of the question.} Instead of asking ``which cells on the board attack both pieces?'', ask ``given one piece at $(x_0, y_o)$, where could the knight have come from''
+\item \textbf{Fix one variable (the piece's coordinates) and enumerate the offsets.} A jump from $(x, y)$ to $(x_0, y_0)$ means:
+  \[ |x - x_0| = a \land |y - y_0| = b \lor |x - x_0| = b \land |y - y_0| = a \]
+  So the candidate origins for $(x_0, y_0)$ are simply $(x_0 \pm a, y_0 \pm b)$ and $(x_0 \pm b, y_0 \pm a)$.
+\item \textbf{Count the maximum size of that set.} There are $2$ sign choices for $x$, $2$ sign choices for $y$ and $2$ orderings of $(a, b): 2 \times 2 \times 2 = 8 $. When $a = b$, swapping $(a, b)$ and $(b, a)$ produces no new pairs, so the maximum drops to $4$.
+\item \textbf{Use symmetry of the jump relation.} Because the condition depends only on $|x - x_0|$ and $|y - y_0|$, ``a knight at $P$ attacks $K$'' is equivalent to ``$P$ lies in the attack-origin set $S(K)$.'' Therefore ``a knight at $P$ attacks both $K$ and $Q$'' means:
+  \[P \in S(K) \cap S(Q)\]
+  Instead of searching the infinite board, you only need to intersect two sets of size at most $8$.
+\end{enumerate}
+(Intuition on complexity: O(1) time and O(1) memory per test case means the work does not grow with $a$, $b$, or the coordinates-even at $10^8$, it takes a handful of arithmetic comparisons.)
+
+\subsubsection{Example}
+Take Test Case 2 from the example:
+\begin{itemize}
+\item $a = 1, b = 1$
+\item King $K = (3, 1)$
+\item Queen $Q = (1, 3)$
+\end{itemize}
+\begin{enumerate}
+\item \textbf{Generate $S(K)$ using $(3 \pm 1, 1 \pm 1)$: }$(4, 2), (4, 0), (2, 2), (2, 0)$
+\item \textbf{Generate $S(Q)$ using $(1 \pm 1, 3 \pm 1)$:} $(2, 4), (2, 2), (0, 4), (0, 2)$
+\item \textbf{Count how many coordinates appear in both sets: }$(2, 2)$ is in both. No other cell matches. so the output is \verb|1|.
+\end{enumerate}
+Now contrast with Test Case 4 $(a = 4, b = 2, K = (1, 4), Q = (3, 4))$: \\
+\begin{itemize}
+\item $S(K)$ has $(1 \pm 4, 4 \pm 2) = (-3, 2), (-3, 6), (5, 2), (5, 6)$ \\ and $(1 \pm 2, 4 \pm 4) = (-1, 0), (-1, 8), (3, 0), (3, 8)$.
+\item $S(Q)$ has $(3 \pm 4, 4 \pm 2) = (-1, 2), (-1, 6), (7, 2), (7, 6)$ \\ and $(3 \pm 2, 4 \pm 4) = (1, 0), (1, 8), (5, 0), (5, 8)$.
+\item Their intersection is empty, so the output is 0.
+\end{itemize}
+
+\subsubsection{The Pattern}
+\textbf{Pattern: Reverse Reachability + Set Intersection on a Bounded Neighborhood} (often paired with symmetry/canonicalization).
+
+
+\textbf{Triggers in future problems:}
+
+
+\begin{itemize}
+\item Huge or infinite search spaces (e.g., coordinates up to $10^9$ or $10^{18}$), making grid traversal impossible.
+\item A query asks for the \textbf{overlap} of two influence / reachability regions (``can reach both A and B,'' ``meets at the same cell'').
+\item The transition rule has \textbf{small, explicit branching} from any single node, even if the graph itself is massive.
+\item The relation is symmetric (or easily inverted), letting you materialize $S(A)$ and $S(B)$ as small sets/hash sets instead of running BFS/DFS.
+\end{itemize}
+
+\subsubsection{Traps}
+\begin{itemize}
+\item \textbf{Double-counting when $a = b$ (or when a jump template collapses).} If you blindly push all $8$ formulas into a list without deduplicating (e.g., using a set / dedup step), then when $a = b$ every valid cell $K$ appears twice in $S(K)$ and every valid cell for $Q$ appears twice in $S(Q)$, inflating the intersection count.
+\item \textbf{Assuming coordinates must stay non-negative}. The problem states the chessboard is infinite with possibly negative $(x, y)$ cells, even though the input coordinates $(x_K, y_K)$ and $(x_Q, y_Q)$ are $\ge 0$. Clamping candidate knight positions to $x \ge 0$ or $(y \ge 0)$ would drop valid forking squares.
+\end{itemize}
+
+\subsection{Original Editorial}
+There are at most $8$ positions of the knight that can attack a single cell. Therfore, we can find all $8$ positions that attack the king and the $8$ positions that attack the queen and count the number of positions that appear in both of these lists.
+
+\subsection{C++ Solution}
+\begin{verbatim}
+#include <bits/stdc++.h>
+using namespace std;
+
+int dx[4] = {-1, 1, -1, 1}, dy[4] = {-1, -1, 1, 1};
+
+int main() {
+  ios::sync_with_stdio(false);
+  cin.tie(0), cout.tie(0);
+  int t;
+  cin >> t;
+  while (t--) {
+    int a, b;
+    cin >> a >> b;
+    int x1, y1, x2, y2;
+    cin >> x1 >> y1 >> x2 >> y2;
+    set<pair<int, int>> st1, st2;
+    for (int j = 0; j < 4; j++) {
+      st1.insert({x1+dx[j]*a, y1+dy[j]*b});
+      st2.insert({x2+dx[j]*a, y2+dy[j]*b});
+      st1.insert({x1+dx[j]*b, y1+dy[j]*a});
+      st2.insert({x2+dx[j]*b, y2+dy[j]*a});
+    }
+    int ans = 0;
+    for (auto x : st1)
+      if(st2.find(x) != st2.end())
+        ans++;
+    cout << ans << "\n";
+  }
+  return 0;
+}
+\end{verbatim}
+
